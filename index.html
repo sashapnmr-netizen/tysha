@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Тиша: щоденник сну і програма КПТ-Б для самодопомоги при безсонні.">
+<meta name="theme-color" content="#f1ede6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тиша">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Тиша · щоденник сну</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+/* VOICE everyday, calm
+   IDEA a warm athlete's notebook, but for nights: a sleep diary used in CBT-I
+   PICTURE the ring of last night's sleep, and a night timeline of bed-to-up bars
+   COLOUR cream ground, white cards, terracotta accent, indigo for sleep itself
+   TYPE Manrope / system
+   LAYOUT phone-first single column, fixed bottom nav with four tabs */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1ede6,#141311);--card:light-dark(#ffffff,#1f1d1a);--card2:light-dark(#f6f3ee,#272420);
+--ink:light-dark(#1b1916,#f1ece3);--mute:light-dark(#77716a,#958e84);--line:light-dark(#e4ded4,#2f2c27);
+--acc:light-dark(#d4532f,#ec6a45);--ok:light-dark(#2f8a57,#7fd3a0);--sleep:light-dark(#4b4fb8,#9ea2ff);--sleep2:light-dark(#dcdcf3,#2e2f52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.ib{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mute)}
+.h2{font-size:17px;font-weight:700;margin:0 0 10px}
+.big{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pill{background:var(--card2);border-radius:14px;padding:10px 12px}
+.pill b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 15px Manrope,system-ui;padding:13px 16px;cursor:pointer;min-height:46px}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.w{width:100%}
+.btn:active{transform:scale(.98)}
+.ring{position:relative;width:170px;height:170px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.hero{display:flex;gap:16px;align-items:center}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;position:relative;margin-top:8px}
+.bars i{flex:1;background:var(--sleep);border-radius:5px 5px 2px 2px;min-height:3px;cursor:pointer}
+.bars i.no{background:var(--line)}
+.bars .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--acc);pointer-events:none}
+.bars .goal span{position:absolute;right:0;top:-18px;font-size:12px;color:var(--acc);background:var(--card);padding-left:4px}
+.xl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.tip{display:flex;gap:12px;align-items:flex-start}
+.tip .dot{width:34px;height:34px;border-radius:12px;background:color-mix(in srgb,var(--sleep) 15%,transparent);color:var(--sleep);display:grid;place-items:center;flex:none}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;user-select:none}
+.chk:first-of-type{border-top:0}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff}
+.chk.on .box{background:var(--ok);border-color:var(--ok)}
+.seg{display:flex;background:var(--card2);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 6px;font:600 14px Manrope,system-ui;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.dsw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dsw b{font-size:16px;text-align:center;flex:1}
+.f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.f:first-child{border-top:0}
+.f .t{font-size:15px}
+.f .t small{display:block;font-size:12px;color:var(--mute)}
+input[type=time],input[type=text],textarea{font:600 16px Manrope,system-ui;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+input[type=time]{width:112px;text-align:center;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:84px;resize:vertical;font-weight:500}
+input[type=text]{width:100%}
+.st{display:flex;align-items:center;background:var(--card2);border-radius:12px;border:1px solid var(--line)}
+.st button{width:40px;height:40px;border:0;background:none;font:700 20px system-ui;color:var(--acc);cursor:pointer}
+.st span{min-width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px Manrope,system-ui;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.saved{font-size:12px;color:var(--ok);text-align:center;min-height:16px}
+.breath{position:relative;height:270px;display:grid;place-items:center}
+.orb{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--sleep) 55%,#fff),var(--sleep));transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out;box-shadow:0 0 0 18px color-mix(in srgb,var(--sleep) 10%,transparent)}
+.breath .bt{position:absolute;text-align:center;color:#fff;font-weight:700;pointer-events:none}
+.breath .bt b{display:block;font-size:34px;font-variant-numeric:tabular-nums}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:6px 0}
+.tl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.tl .tr{position:relative;height:16px;background:var(--card2);border-radius:6px}
+.tl .tib{position:absolute;top:0;bottom:0;background:var(--sleep2);border-radius:6px}
+.tl .tst{position:absolute;top:3px;bottom:3px;background:var(--sleep);border-radius:4px}
+.tl .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tax{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;font-size:12px;color:var(--mute)}
+.tax div{display:flex;justify-content:space-between}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+pre.rep{white-space:pre-wrap;font:500 14px/1.5 Manrope,system-ui;background:var(--card2);border-radius:14px;padding:12px;margin:0 0 10px}
+.demo{background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.demo button{border:0;background:none;color:var(--acc);font:700 13px Manrope,system-ui;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;background:none;color:var(--mute);font:600 11px Manrope,system-ui;display:grid;justify-items:center;gap:3px;padding:6px 0;cursor:pointer}
+nav button.on{color:var(--acc)}
+nav svg{width:24px;height:24px}
+.sheet{position:fixed;inset:0;background:#0007;z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet .p{background:var(--bg);width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.empty li{margin:8px 0}
+@media(prefers-reduced-motion:reduce){.orb{transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div><h1 id="ttl">Сьогодні</h1><div class="sub" id="sub"></div></div>
+    <button class="ib" id="gear" aria-label="Налаштування"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div id="view"></div>
+</div>
+<nav><div class="in" id="nav"></div></nav>
+<div id="sheet"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const TODAY=ymd(new Date());
+const MON=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const WD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const nice=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]};
+const short=s=>{const d=parse(s);return d.getDate()+'.'+pad(d.getMonth()+1)};
+const mins=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
+const span=(a,b)=>{let x=mins(b)-mins(a);if(x<=0)x+=1440;return x};
+const hm=m=>{if(m==null||isNaN(m))return '—';m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' год'+(r?' '+r+' хв':'')):r+' хв'};
+const hmS=m=>{m=Math.round(m);return Math.floor(m/60)+':'+pad(m%60)};
+
+/* ---------- storage: Claude db for signed-in writers, otherwise this browser ---------- */
+const LS='tysha.v1';
+let S={settings:null,days:{}};let demo=null;let db=null,uid=null;
+const lsLoad=()=>{try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=j}catch(e){}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const timers={};
+function saveDay(k){lsSave();if(!db)return;clearTimeout(timers[k]);timers[k]=setTimeout(()=>{db.doc('data/users/'+uid+'/d-'+k).set(S.days[k]||{}).catch(()=>{})},500)}
+function saveSettings(){lsSave();if(db)db.doc('data/users/'+uid+'/settings').set(S.settings).catch(()=>{})}
+async function connect(){
+  try{
+    const c=window.claude;if(!c?.use)return;
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!d||!u)return;const id=await u.id();if(!id)return;
+    if(u.can&&(await u.can('data.write'))===false)return;
+    const snap=await d.collection('data/users/'+id).get();
+    const remote={settings:null,days:{}};
+    snap.docs.forEach(x=>{const v=x.data();if(!v)return;if(x.id==='settings')remote.settings=v;else if(x.id.startsWith('d-'))remote.days[x.id.slice(2)]=v});
+    db=d;uid=id;
+    if(remote.settings||Object.keys(remote.days).length){S=remote;lsSave()}
+    else if(S.settings||Object.keys(S.days).length){saveSettings();Object.keys(S.days).forEach(saveDay)}
+    render();
+  }catch(e){}
+}
+
+/* ---------- model ---------- */
+const D=()=>demo||S;
+const day=k=>D().days[k]||{};
+const night=k=>{const n=day(k).n;return n&&n.bed&&n.up?n:null};
+function calc(n){
+  const tib=span(n.bed,n.up);
+  const lie=span(n.try||n.bed,n.wake||n.up);
+  const tst=Math.max(0,lie-(n.lat||0)-(n.waso||0));
+  return{tib,tst,se:tib?Math.min(100,Math.round(tst/tib*100)):0}
+}
+const goal=()=>(D().settings?.goal||8)*60;
+const range=(end,n)=>Array.from({length:n},(_,i)=>addD(end,i-n+1));
+function stats(keys){
+  const ns=keys.map(k=>night(k)).filter(Boolean);if(!ns.length)return null;
+  const c=ns.map(calc),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const ups=ns.map(n=>{let m=mins(n.up);return m<720?m:m-1440});
+  const q=ns.filter(n=>n.q).map(n=>n.q);
+  return{n:ns.length,tst:avg(c.map(x=>x.tst)),tib:avg(c.map(x=>x.tib)),se:Math.round(avg(c.map(x=>x.se))),
+    lat:Math.round(avg(ns.map(n=>n.lat||0))),wakes:avg(ns.map(n=>n.wakes||0)),
+    upVar:Math.round(Math.max(...ups)-Math.min(...ups)),q:q.length?avg(q):null,ns}
+}
+function tip(){
+  const s=stats(range(TODAY,7));
+  if(!s)return'Один запис зранку, поки памʼятаєте ніч. Цього вистачить, щоб за тиждень побачити свій ритм.';
+  const caf=range(TODAY,14).filter(k=>night(k)),cy=caf.filter(k=>night(k).caf),cn=caf.filter(k=>!night(k).caf);
+  if(s.n>=3&&s.lat>30)return'Засинання в середньому '+s.lat+' хв. Якщо сон не приходить понад 20 хвилин, встаньте, посидьте у тьмяному світлі й поверніться, коли повіки важчають.';
+  if(s.n>=5&&s.se<85)return'У ліжку '+hm(s.tib)+', а сну '+hm(s.tst)+'. Спробуйте лягати на 15–30 хв пізніше при тому ж часі підйому: сон стане щільнішим.';
+  if(s.n>=4&&s.upVar>75)return'Час підйому за тиждень гуляє на '+hm(s.upVar)+'. Однаковий підйом щодня, навіть у вихідні, найкраще налаштовує внутрішній годинник.';
+  if(cy.length>=2&&cn.length>=2){const a=cy.reduce((x,k)=>x+(night(k).lat||0),0)/cy.length,b=cn.reduce((x,k)=>x+(night(k).lat||0),0)/cn.length;if(a-b>=10)return'У дні з кавою після обіду ви засинаєте в середньому на '+Math.round(a-b)+' хв довше.'}
+  return'Ритм тримається: '+hm(s.tst)+' сну в середньому. Найважливіше зараз — той самий час підйому.';
+}
+
+/* ---------- demo ---------- */
+function makeDemo(){
+  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;const days={};
+  range(TODAY,21).forEach((k,i)=>{
+    const bm=23*60+Math.round(r()*70-20),lat=Math.round((8+r()*30)/5)*5,w=Math.floor(r()*3),waso=w*Math.round(5+r()*15);
+    const up=6*60+40+Math.round(r()*50),wake=up-Math.round(r()*20);
+    const t=x=>pad(Math.floor(((x+1440)%1440)/60))+':'+pad(((x%60)+60)%60);
+    days[k]={n:{bed:t(bm),try:t(bm+10),lat,wakes:w,waso,wake:t(wake),up:t(up),q:1+Math.floor(r()*5)%5||3,caf:r()>.6,alc:r()>.85,nap:r()>.8?20:0}};
+  });
+  return{settings:{name:'Олено',goal:8,wake:'07:00',cbt:{screen:{risks:[]},read:{0:true,1:true,2:true},win:{len:390,wake:'07:00',start:addD(TODAY,-10),last:addD(TODAY,-10)}}},days};
+}
+
+/* ---------- ui state ---------- */
+const TABS=[
+ ['today','Сьогодні','<path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/><circle cx="12" cy="12" r="4"/>'],
+ ['diary','Щоденник','<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'],
+ ['prog','Програма','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],
+ ['report','Звіт','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+let tab='today',dk=TODAY,per=7,breathT=null,pseg='plan',openL=null;
+try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
+function go(t){tab=t;stopBreath();try{history.replaceState(null,'','#'+t)}catch(e){}render();scrollTo(0,0)}
+$('#nav').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg>'+t[1]+'</button>').join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+$('#gear').onclick=()=>openSettings(false);
+
+function greet(){const h=new Date().getHours(),n=D().settings?.name;const g=h<5?'Доброї ночі':h<12?'Доброго ранку':h<18?'Доброго дня':'Доброго вечора';return g+(n?', '+n:'')}
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const T=TABS.find(t=>t[0]===tab);$('#ttl').textContent=tab==='today'?greet():T[1];
+  const d=new Date();$('#sub').textContent=WD[d.getDay()]+', '+nice(TODAY);
+  const banner=demo?'<div class="demo"><span>Це приклад із вигаданими ночами</span><button id="nodemo">Прибрати</button></div>':'';
+  $('#view').innerHTML=banner+({today:vToday,diary:vDiary,prog:vProg,report:vReport}[tab])();
+  const nd=$('#nodemo');if(nd)nd.onclick=()=>{demo=null;render()};
+  ({today:bToday,diary:bDiary,prog:bProg,report:bReport}[tab])();
+}
+
+/* ---------- Сьогодні ---------- */
+function ring(v,g){const r=74,C=2*Math.PI*r,f=Math.min(1,v/g);
+  return '<svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="'+r+'" fill="none" stroke="var(--sleep2)" stroke-width="14"/><circle cx="85" cy="85" r="'+r+'" fill="none" stroke="var(--sleep)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(C*f)+' '+C+'"/></svg>'}
+const RIT=[['caf','Без кави після 14:00'],['scr','Екрани геть за годину до сну'],['wor','Записати думки, що крутяться'],['cool','Провітрити, у спальні прохолодно'],['dim','Приглушити світло ввечері']];
+function vToday(){
+  const any=Object.keys(D().days).some(k=>night(k));
+  if(!any)return '<div class="card"><div class="h2">Почнімо з першої ночі</div><p class="lbl" style="margin:0 0 10px">Щоранку кілька дотиків: коли лягли, коли заснули, коли прокинулись. За тиждень застосунок покаже ваш ритм і підкаже, що змінити.</p><ul class="empty steps"><li>Записати минулу ніч</li><li>Увечері відмітити ритуал</li><li>Спробувати дихання 4‑7‑8</li></ul><button class="btn w" data-go="diary">Записати минулу ніч</button><div style="height:8px"></div><button class="btn ghost w" id="showdemo">Подивитися з прикладом</button></div>'+vRitual();
+  const n=night(TODAY),k14=range(TODAY,14),g=goal();
+  let hero;
+  if(n){const c=calc(n);hero='<div class="card"><div class="hero"><div class="ring">'+ring(c.tst,g)+'<div class="c"><div class="big" style="font-size:30px">'+hmS(c.tst)+'</div><div class="lbl">сну з '+hmS(g)+'</div></div></div><div style="flex:1"><div class="lbl">Минула ніч</div><div style="font-weight:700;font-size:17px;margin:2px 0 8px;font-variant-numeric:tabular-nums">'+esc(n.bed)+' → '+esc(n.up)+'</div><div class="lbl">Якість</div><div style="font-weight:700">'+(n.q?QW[n.q-1]:'—')+'</div><button class="btn ghost" style="margin-top:10px;padding:8px 12px;min-height:36px" data-go="diary">Змінити</button></div></div>'+
+   '<div class="grid3" style="margin-top:14px"><div class="pill"><span class="lbl">Засинання</span><b>'+(n.lat||0)+' хв</b></div><div class="pill"><span class="lbl">Пробуджень</span><b>'+(n.wakes||0)+'</b></div><div class="pill"><span class="lbl">Ефективність</span><b>'+c.se+'%</b></div></div></div>'}
+  else hero='<div class="card"><div class="row sp"><div><div class="lbl">Минула ніч</div><div style="font-size:20px;font-weight:800;margin-top:2px">Ще не записана</div></div><button class="btn" data-go="diary">Записати</button></div></div>';
+  const vals=k14.map(k=>night(k)?calc(night(k)).tst:0),mx=Math.max(g*1.2,...vals);
+  const s7=stats(range(TODAY,7));
+  const chart='<div class="card"><div class="row sp"><div class="h2" style="margin:0">14 ночей</div><div class="lbl">середнє за 7: <b style="color:var(--ink)">'+(s7?hmS(s7.tst):'—')+'</b></div></div><div class="bars">'+vals.map((v,i)=>'<i class="'+(v?'':'no')+'" data-k="'+k14[i]+'" style="height:'+(v?v/mx*100:3)+'%" title="'+short(k14[i])+'"></i>').join('')+'<div class="goal" style="bottom:'+(g/mx*100)+'%"><span>ціль '+hmS(g)+'</span></div></div><div class="xl"><span>'+short(k14[0])+'</span><span>'+short(k14[13])+'</span></div></div>';
+  const t='<div class="card tip"><div class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div><div><div class="lbl">Підказка дня</div><div style="margin-top:2px">'+esc(tip())+'</div></div></div>';
+  return installHint()+progToday()+hero+t+chart+vRitual();
+}
+function vRitual(){const r=day(TODAY).r||{},done=RIT.filter(x=>r[x[0]]).length;
+  return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Вечірній ритуал</div><div class="lbl">'+done+' з '+RIT.length+'</div></div>'+RIT.map(x=>'<div class="chk'+(r[x[0]]?' on':'')+'" data-r="'+x[0]+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>'+x[1]+'</div>').join('')+'</div>'}
+function bRitual(){document.querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>{if(demo){demo=null}const d=S.days[TODAY]=S.days[TODAY]||{};d.r=d.r||{};d.r[el.dataset.r]=!d.r[el.dataset.r];saveDay(TODAY);render()})}
+function bGo(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dk=TODAY;go(b.dataset.go)})}
+function bToday(){const hx=$('#hintx');if(hx)hx.onclick=()=>{try{localStorage.setItem('tysha.hint','1')}catch(e){}render()};bGo();bRitual();const sd=$('#showdemo');if(sd)sd.onclick=()=>{demo=makeDemo();render()};
+  document.querySelectorAll('.bars i').forEach(b=>b.onclick=()=>{dk=b.dataset.k;tab='diary';render()})}
+
+function installHint(){
+  let off=false;try{off=localStorage.getItem('tysha.hint')==='1'}catch(e){}
+  const site=/^https:/.test(location.protocol)&&!/claude\.(ai|com)|claudeusercontent/.test(location.hostname);
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(off||!site||standalone)return '';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return '<div class="card" id="hint"><div class="row sp"><div class="h2" style="margin:0">Додайте Тишу на телефон</div><button class="ib" id="hintx" aria-label="Закрити" style="width:32px;height:32px">×</button></div><p style="margin:6px 0 0">'+(ios?'У Safari натисніть «Поділитися», потім «На початковий екран».':'У браузері відкрийте меню ⋮ і виберіть «Додати на головний екран» або «Встановити».')+'</p></div>';
+}
+/* ---------- Щоденник ---------- */
+const QW=['Дуже погано','Погано','Так собі','Добре','Чудово'];
+function stp(id,v,unit){return '<div class="st"><button data-s="'+id+'" data-d="-1" aria-label="менше">−</button><span id="v-'+id+'">'+v+(unit?' '+unit:'')+'</span><button data-s="'+id+'" data-d="1" aria-label="більше">+</button></div>'}
+function vDiary(){
+  const n=Object.assign({bed:'',try:'',lat:15,wakes:0,waso:0,wake:'',up:'',q:0,caf:false,alc:false,nap:0},day(dk).n||{});
+  const c=night(dk)?calc(night(dk)):null;
+  return '<div class="dsw"><button class="ib" id="prev" aria-label="Попередня ніч">‹</button><b>Ніч на '+nice(dk)+'</b><button class="ib" id="next" aria-label="Наступна ніч"'+(dk>=TODAY?' disabled style="opacity:.35"':'')+'>›</button></div>'+
+  (dk!==TODAY?'<button class="btn ghost w" id="tod" style="margin-bottom:12px">До сьогодні</button>':'')+
+  '<div class="card"><div class="h2">Вечір</div>'+
+  '<div class="f"><div class="t">Ліг(ла) в ліжко</div><input type="time" id="bed" value="'+esc(n.bed)+'"></div>'+
+  '<div class="f"><div class="t">Почав(ла) засинати<small>вимкнули світло</small></div><input type="time" id="try" value="'+esc(n.try)+'"></div>'+
+  '<div class="f"><div class="t">Скільки засинав(ла)</div>'+stp('lat',n.lat,'хв')+'</div></div>'+
+  '<div class="card"><div class="h2">Ніч</div>'+
+  '<div class="f"><div class="t">Пробуджень</div>'+stp('wakes',n.wakes,'')+'</div>'+
+  '<div class="f"><div class="t">Не спав(ла) уночі<small>разом за всі пробудження</small></div>'+stp('waso',n.waso,'хв')+'</div></div>'+
+  '<div class="card"><div class="h2">Ранок</div>'+
+  '<div class="f"><div class="t">Остаточно прокинувся(лась)</div><input type="time" id="wake" value="'+esc(n.wake)+'"></div>'+
+  '<div class="f"><div class="t">Встав(ла) з ліжка</div><input type="time" id="up" value="'+esc(n.up)+'"></div>'+
+  '<div style="padding-top:10px"><div class="lbl" style="margin-bottom:8px">Якість сну</div><div class="chips">'+QW.map((w,i)=>'<button class="chip'+(n.q===i+1?' on':'')+'" data-q="'+(i+1)+'">'+w+'</button>').join('')+'</div></div></div>'+
+  '<div class="card"><div class="h2">Що було напередодні</div><div class="chips">'+
+  [['caf','Кава після 14:00'],['alc','Алкоголь'],['sport','Спорт увечері'],['stress','Стресовий день']].map(x=>'<button class="chip'+(n[x[0]]?' on':'')+'" data-b="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+  '<div class="f" style="margin-top:8px"><div class="t">Денний сон</div>'+stp('nap',n.nap,'хв')+'</div>'+
+  '<div class="lbl" style="margin:8px 0 6px">Нотатка</div><textarea id="note" placeholder="Що допомогло або завадило">'+esc(n.note||'')+'</textarea></div>'+
+  (c?'<div class="card"><div class="grid3"><div class="pill"><span class="lbl">Сон</span><b>'+hmS(c.tst)+'</b></div><div class="pill"><span class="lbl">У ліжку</span><b>'+hmS(c.tib)+'</b></div><div class="pill"><span class="lbl">Ефективн.</span><b>'+c.se+'%</b></div></div></div>':'')+
+  '<div class="saved" id="saved"></div>';
+}
+const STEP={lat:[5,0,240],wakes:[1,0,20],waso:[5,0,480],nap:[10,0,240]};
+function bDiary(){
+  const ed=()=>{if(demo)demo=null;const d=S.days[dk]=S.days[dk]||{};d.n=Object.assign({lat:15,wakes:0,waso:0,nap:0},d.n||{});return d.n};
+  const done=()=>{saveDay(dk);const s=$('#saved');if(s)s.textContent='Збережено'};
+  $('#prev').onclick=()=>{dk=addD(dk,-1);render()};
+  $('#next').onclick=()=>{if(dk<TODAY){dk=addD(dk,1);render()}};
+  const t=$('#tod');if(t)t.onclick=()=>{dk=TODAY;render()};
+  ['bed','try','wake','up'].forEach(id=>$('#'+id).onchange=e=>{const n=ed();n[id]=e.target.value;if(id==='bed'&&!n.try)n.try=e.target.value;if(id==='up'&&!n.wake)n.wake=e.target.value;done();render()});
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const n=ed(),id=b.dataset.s,[st,lo,hi]=STEP[id];n[id]=Math.max(lo,Math.min(hi,(n[id]||0)+st*+b.dataset.d));done();render()});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const n=ed();n.q=+b.dataset.q;done();render()});
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const n=ed();n[b.dataset.b]=!n[b.dataset.b];done();render()});
+  $('#note').oninput=e=>{ed().note=e.target.value.slice(0,1000);done()};
+}
+
+/* ---------- Програма КПТ-Б ---------- */
+const RISKS=['Гучне хропіння, зупинки дихання уві сні або підозра на апное','Епілепсія','Біполярний розлад або психоз','Сильна денна сонливість: засинаю мимоволі','Щодня керую авто чи небезпечними механізмами','Вагітність','Підвищений ризик падінь','Змінна або нічна робота','Тяжка депресія або думки про самоушкодження'];
+const LESSONS=[
+ ['Як працює сон',1,'Сон тримається на двох механізмах. Перший — «тиск сну»: що довше ми не спимо, то сильніше хочеться спати. Другий — внутрішній годинник, який щодня підлаштовується під час підйому і ранкове світло.\n\nКоли ми довго лежимо в ліжку без сну, відсипаємось уранці чи дрімаємо вдень, тиск сну розряджається, і ввечері заснути важче. Програма відновлює обидва механізми.'],
+ ['Ліжко лише для сну',1,'За роки безсоння мозок звикає: ліжко — місце, де тривожно і не спиться. Цей звʼязок можна переписати.\n\n• Лягайте, тільки коли відчуваєте сонливість, а не втому.\n• Якщо не вдається заснути приблизно 20 хвилин, встаньте і вийдіть з ліжка.\n• У ліжку лише сон і близькість: без телефону, серіалів, роботи.\n• Підйом в один і той самий час щодня, навіть після поганої ночі.'],
+ ['Вікно сну',2,'Вікно сну — це час, який ви проводите в ліжку. Спершу його стискають до того, скільки ви реально спите (але не менше 5 годин). Сон стає щільнішим, засинання швидшим.\n\nПерші 1–2 тижні можлива сонливість удень. Це очікувано і минає. Будьте обережні за кермом.\n\nЩотижня вікно коригують на 15 хвилин: якщо ефективність сну 90% і більше, вікно збільшують.'],
+ ['Думки про сон',3,'«Якщо я не посплю 8 годин, завтра все зруйнується». Такі думки підсилюють тривогу, а тривога заважає спати.\n\nСпробуйте помітити думку і поставити їй питання: чи справді так було щоразу? Що я вже робив(ла) після поганої ночі? Часто ми справляємось краще, ніж прогнозуємо.\n\nОдна погана ніч не скасовує прогресу.'],
+ ['Відкладене хвилювання',3,'Виділіть 15 хвилин увечері, за 2–3 години до сну, щоб записати все, що турбує, і поруч — один наступний крок.\n\nЯкщо думка приходить уночі, скажіть собі: «Я подумаю про це завтра о 18:00» і запишіть її в «Кошик думок».'],
+ ['Розслаблення і ритуал',4,'Тілу потрібен перехід від дня до сну. За 60–90 хвилин до вікна сну приглушіть світло, відкладіть екрани, оберіть спокійне заняття.\n\nДихання 4‑7‑8 і сканування тіла знижують збудження. Вони не «вмикають» сон, а прибирають те, що йому заважає.']];
+const round15=m=>Math.round(m/15)*15;
+const tHM=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const cbt=()=>{const s=D().settings||{};return s.cbt||{}};
+function setCbt(fn){if(demo){fn(demo.settings.cbt=demo.settings.cbt||{});render();return}S.settings=S.settings||{name:'',goal:8,wake:'07:00'};S.settings.cbt=S.settings.cbt||{};fn(S.settings.cbt);saveSettings();render()}
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+function prog(){
+  const c=cbt(),wake=D().settings?.wake||'07:00',s7=stats(range(TODAY,7));
+  const n7=s7?s7.n:0;const total=Object.keys(D().days).filter(k=>night(k)).length;
+  const ready=n7>=6;
+  const rec=s7?Math.max(300,Math.min(540,round15(s7.tst))):null;
+  let adj=null;
+  if(c.win){const since=daysBetween(c.win.last,TODAY);
+    if(since>=7&&s7&&s7.n>=5){adj=s7.se>=90?15:s7.se>=85?0:s7.se<80?-15:0;if(c.win.len+adj<300)adj=0}
+  }
+  const week=c.win?Math.floor(daysBetween(c.win.start,TODAY)/7)+2:1;
+  return{c,wake,s7,n7,total,ready,rec,adj,week,risk:c.screen&&c.screen.risks.length>0}
+}
+function winCard(p,compact){
+  const w=p.c.win,bed=tHM(mins(w.wake)-w.len);
+  return '<div class="card" style="background:var(--sleep);border-color:var(--sleep);color:#fff"><div class="row sp"><span style="opacity:.8;font-size:13px">Вікно сну · тиждень '+p.week+'</span><span style="opacity:.8;font-size:13px">'+hm(w.len)+'</span></div><div class="big" style="margin:8px 0 6px">'+bed+' – '+esc(w.wake)+'</div><div style="opacity:.85;font-size:14px">Лягайте не раніше '+bed+' і лише коли сонливо. Вставайте о '+esc(w.wake)+' щодня.</div>'+
+  (p.adj!==null&&compact?'<button class="btn" data-go="prog" style="background:#fff;color:var(--sleep);margin-top:12px">Час тижневої корекції</button>':'')+'</div>';
+}
+function progToday(){
+  const p=prog();
+  if(p.c.win)return winCard(p,true);
+  const pct=Math.min(100,p.n7/7*100);
+  return '<div class="card"><div class="row sp"><div><div class="lbl">Програма КПТ‑Б · тиждень 1</div><div style="font-weight:700;font-size:17px;margin-top:2px">'+(p.ready?'Можна розрахувати вікно сну':'Спостереження: '+p.n7+' з 7 ночей')+'</div></div>'+(p.ready?'<button class="btn" data-go="prog">Далі</button>':'')+'</div><div style="height:8px;background:var(--card2);border-radius:99px;margin-top:12px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--sleep);border-radius:99px"></div></div></div>';
+}
+function vProg(){
+  const seg='<div class="seg">'+[['plan','План'],['les','Уроки'],['calm','Практики']].map(x=>'<button data-ps="'+x[0]+'" class="'+(pseg===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+  if(pseg==='calm')return seg+vCalm();
+  if(pseg==='les'){const rd=cbt().read||{};return seg+LESSONS.map((l,i)=>'<div class="card"><div class="row sp" data-l="'+i+'" style="cursor:pointer"><div><div class="lbl">Тиждень '+l[1]+(rd[i]?' · прочитано':'')+'</div><div style="font-weight:700;font-size:16px">'+l[0]+'</div></div><span class="box" style="'+(rd[i]?'background:var(--ok);border-color:var(--ok)':'')+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span></div>'+(openL===i?'<div style="white-space:pre-line;margin-top:10px">'+l[2]+'</div><button class="btn ghost w" data-rd="'+i+'" style="margin-top:12px">'+(rd[i]?'Прочитано ✓':'Позначити прочитаним')+'</button>':'')+'</div>').join('')}
+  const p=prog();
+  const stages=[['Спостереження','7 ночей щоденника, щоб побачити реальний сон',!!p.c.win||p.ready],['Перевірка безпеки','кілька питань перед вікном сну',!!p.c.screen],['Вікно сну','час у ліжку = реальний сон, але не менше 5 год',!!p.c.win],['Щотижнева корекція','±15 хвилин за ефективністю сну',p.week>2]];
+  let main='';
+  if(p.c.win){
+    main=winCard(p,false);
+    if(p.adj!==null){main+='<div class="card"><div class="h2">Тижнева корекція</div><p style="margin:0 0 10px">Ефективність сну за тиждень <b>'+p.s7.se+'%</b>. '+(p.adj>0?'Сон став щільнішим, вікно можна збільшити на 15 хв.':p.adj<0?'Багато часу без сну в ліжку. Можна обережно скоротити вікно на 15 хв.':'Залишаємо вікно як є ще на тиждень.')+'</p>'+
+      (p.adj<0?'<div class="chk" data-dz="1"><span class="box"></span>Цього тижня я ледь не засинав(ла) за кермом чи в небезпечній ситуації</div>':'')+
+      '<button class="btn w" id="adj" style="margin-top:10px">'+(p.adj>0?'Збільшити до '+hm(p.c.win.len+15):p.adj<0?'Скоротити до '+hm(p.c.win.len-15):'Добре, тримаю')+'</button></div>'}
+    else main+='<div class="card"><div class="lbl">Наступна корекція</div><div style="font-weight:700">'+nice(addD(p.c.win.last,7))+'</div></div>';
+    main+='<button class="btn ghost w" id="stopwin">Зупинити вікно сну</button>';
+  }else if(!p.ready){
+    main='<div class="card"><div class="h2">Тиждень 1 · спостереження</div><p style="margin:0">Поки нічого не змінюйте, просто щоранку заповнюйте щоденник. Записано '+p.n7+' з 7 ночей за останній тиждень. А тим часом почитайте перші уроки.</p></div>';
+  }else if(!p.c.screen||p.risk){
+    if(p.risk){main='<div class="card"><div class="h2">Вікно сну краще почати з лікарем</div><p style="margin:0 0 10px">Ви відмітили обставини, за яких обмеження сну потребує супроводу фахівця. Щоденник, уроки і практики працюють як звичайно, і звіт допоможе на консультації.</p>'+(p.c.screen.risks.includes(8)?'<p style="margin:0 0 10px"><b>Якщо зараз важко, ви не самі.</b> Lifeline Ukraine: 7333, безкоштовно і цілодобово.</p>':'')+'<button class="btn ghost w" id="rescreen">Пройти питання ще раз</button></div>'}
+    else main='<div class="card"><div class="h2">Перевірка безпеки</div><p class="lbl" style="margin:0 0 6px">Відмітьте все, що стосується вас. Якщо нічого, просто натисніть кнопку.</p>'+RISKS.map((r,i)=>'<div class="chk" data-rk="'+i+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>'+r+'</div>').join('')+'<button class="btn w" id="screen" style="margin-top:10px">Готово</button></div>';
+  }else{
+    const bed=tHM(mins(p.wake)-p.rec);
+    main='<div class="card"><div class="h2">Ваше вікно сну</div><p style="margin:0 0 10px">За тиждень ви спали в середньому <b>'+hm(p.s7.tst)+'</b> при '+hm(p.s7.tib)+' у ліжку. Пропонуємо вікно <b>'+hm(p.rec)+'</b>:</p><div class="big" style="color:var(--sleep);margin-bottom:10px">'+bed+' – '+esc(p.wake)+'</div><p class="lbl" style="margin:0 0 10px">Час підйому з налаштувань, його можна змінити там.</p><button class="btn w" id="startwin">Почати вікно сну</button></div>';
+  }
+  return seg+main+'<div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря.</p>';
+}
+function bProg(){
+  bGo();
+  document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{pseg=b.dataset.ps;stopBreath();render()});
+  if(pseg==='calm'){bCalm();return}
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{openL=openL===+b.dataset.l?null:+b.dataset.l;render()});
+  document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>setCbt(c=>{c.read=c.read||{};c.read[b.dataset.rd]=true}));
+  const sel=new Set();
+  document.querySelectorAll('[data-rk]').forEach(el=>el.onclick=()=>{const i=+el.dataset.rk;sel.has(i)?sel.delete(i):sel.add(i);el.classList.toggle('on')});
+  document.querySelectorAll('[data-dz]').forEach(el=>el.onclick=()=>el.classList.toggle('on'));
+  const q=id=>document.getElementById(id);
+  if(q('screen'))q('screen').onclick=()=>setCbt(c=>{c.screen={risks:[...sel],date:TODAY}});
+  if(q('rescreen'))q('rescreen').onclick=()=>setCbt(c=>{delete c.screen});
+  if(q('startwin'))q('startwin').onclick=()=>{const p=prog();setCbt(c=>{c.win={len:p.rec,wake:p.wake,start:TODAY,last:TODAY}})};
+  if(q('adj'))q('adj').onclick=()=>{const p=prog();const dz=document.querySelector('[data-dz].on');const a=dz?0:p.adj;setCbt(c=>{c.win.len+=a;c.win.last=TODAY})};
+  if(q('stopwin'))q('stopwin').onclick=()=>setCbt(c=>{delete c.win});
+}
+
+/* ---------- Практики ---------- */
+function vCalm(){
+  const w=day(TODAY).worry||'';
+  return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Дихання 4‑7‑8</div><div class="lbl">4 цикли · ~1,5 хв</div></div><div class="breath"><div class="orb" id="orb"></div><div class="bt" id="bt"><b>4‑7‑8</b><span>вдих · пауза · видих</span></div></div><button class="btn w" id="bgo">Почати</button></div>'+
+  '<div class="card"><div class="h2">Не вдається заснути</div><ol class="steps"><li>Не дивіться на годинник. Час уночі тягнеться довше, ніж є насправді.</li><li>Якщо минуло близько 20 хвилин, встаньте і перейдіть в іншу кімнату.</li><li>Тьмяне тепле світло, щось спокійне: паперова книжка, тиха музика.</li><li>Поверніться в ліжко, тільки коли повіки стануть важкими.</li><li>Вранці вставайте у звичний час, навіть після важкої ночі.</li></ol></div>'+
+  '<div class="card"><div class="h2">Кошик думок</div><p class="lbl" style="margin:0 0 8px">Викладіть сюди все, що крутиться в голові. Воно почекає до ранку.</p><textarea id="worry" placeholder="Подзвонити..., не забути...">'+esc(w)+'</textarea><div class="saved" id="saved"></div></div>'+
+  '<div class="card"><div class="h2">Сканування тіла</div><ol class="steps"><li>Ляжте зручно, видихайте довше, ніж вдихаєте.</li><li>Покладіть увагу на стопи. Дозвольте їм стати важкими.</li><li>Повільно рухайтесь угору: литки, коліна, стегна, живіт.</li><li>Груди, плечі, руки до кінчиків пальців.</li><li>Шия, щелепа, лоб. Розслабте язик і простір між бровами.</li></ol></div>';
+}
+function stopBreath(){clearTimeout(breathT);breathT=null}
+function bCalm(){
+  $('#worry').oninput=e=>{if(demo)demo=null;const d=S.days[TODAY]=S.days[TODAY]||{};d.worry=e.target.value.slice(0,3000);saveDay(TODAY);$('#saved').textContent='Збережено'};
+  const orb=$('#orb'),bt=$('#bt'),btn=$('#bgo');
+  const PH=[['Вдих',4,1],['Пауза',7,1],['Видих',8,.55]];
+  btn.onclick=()=>{
+    if(breathT){stopBreath();orb.style.transitionDuration='1s';orb.style.transform='scale(.55)';bt.innerHTML='<b>4‑7‑8</b><span>вдих · пауза · видих</span>';btn.textContent='Почати';return}
+    btn.textContent='Зупинити';let cyc=0,p=0,left=0;
+    const step=()=>{
+      if(left<=0){if(p===3){p=0;cyc++}if(cyc>=4){stopBreath();bt.innerHTML='<b>✓</b><span>Добре. Тепер просто дихайте.</span>';btn.textContent='Ще раз';orb.style.transform='scale(.55)';return}
+        const[l,s,sc]=PH[p];left=s;orb.style.transitionDuration=s+'s';orb.style.transform='scale('+sc+')';bt.dataset.l=l;p++}
+      bt.innerHTML='<b>'+left+'</b><span>'+bt.dataset.l+'</span>';left--;breathT=setTimeout(step,1000)};
+    step();
+  };
+}
+
+/* ---------- Звіт ---------- */
+function vReport(){
+  const keys=range(TODAY,per),s=stats(keys);
+  const seg='<div class="seg">'+[7,14,30].map(p=>'<button data-p="'+p+'" class="'+(p===per?'on':'')+'">'+p+' ночей</button>').join('')+'</div>';
+  if(!s)return seg+'<div class="card"><div class="h2">Поки що порожньо</div><p class="lbl" style="margin:0">Звіт зʼявиться після першого запису в щоденнику.</p></div>';
+  const A=20*60,W=16*60,pos=t=>((mins(t)-A+1440)%1440)/W*100;
+  const rows=keys.slice().reverse().map(k=>{const n=night(k);if(!n)return '<div class="tl"><span class="lbl">'+short(k)+'</span><div class="tr"></div><span class="v lbl">—</span></div>';
+    const c=calc(n),b=pos(n.bed),u=Math.min(100,b+c.tib/W*100),st=pos(n.try||n.bed)+(n.lat||0)/W*100,we=Math.min(u,pos(n.wake||n.up));
+    return '<div class="tl"><span class="lbl">'+short(k)+'</span><div class="tr"><div class="tib" style="left:'+b+'%;width:'+(u-b)+'%"></div><div class="tst" style="left:'+st+'%;width:'+Math.max(0,we-st)+'%"></div></div><span class="v">'+hmS(c.tst)+'</span></div>'}).join('');
+  return seg+
+  '<div class="card"><div class="lbl">Середній сон за '+per+' ночей</div><div class="row sp" style="align-items:flex-end"><div class="big">'+hm(s.tst)+'</div><div class="lbl">записано '+s.n+' з '+per+'</div></div>'+
+  '<div class="grid3" style="margin-top:12px"><div class="pill"><span class="lbl">Ефективність</span><b>'+s.se+'%</b></div><div class="pill"><span class="lbl">Засинання</span><b>'+s.lat+' хв</b></div><div class="pill"><span class="lbl">Пробуджень</span><b>'+s.wakes.toFixed(1).replace('.',',')+'</b></div></div></div>'+
+  '<div class="card"><div class="h2">Ночі</div><div class="tax"><span></span><div><span>20:00</span><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span></div><span></span></div>'+rows+
+  '<div class="leg"><span><i style="background:var(--sleep2)"></i>у ліжку</span><span><i style="background:var(--sleep)"></i>сон</span><span>ефективність ≥ 85% вважають добрим рівнем</span></div></div>'+
+  '<div class="card"><div class="h2">Для лікаря чи психолога</div><pre class="rep" id="rep">'+esc(repText(s))+'</pre><button class="btn w" id="copy">Скопіювати текст</button></div>';
+}
+function repText(s){
+  const caf=s.ns.filter(n=>n.caf).length,alc=s.ns.filter(n=>n.alc).length,nap=s.ns.filter(n=>n.nap>0).length;
+  return 'Щоденник сну, останні '+per+' ночей (записано '+s.n+')\n'+
+  'Середній сон: '+hm(s.tst)+'\nЧас у ліжку: '+hm(s.tib)+'\nЕфективність сну: '+s.se+'%\n'+
+  'Засинання: '+s.lat+' хв у середньому\nПробуджень за ніч: '+s.wakes.toFixed(1).replace('.',',')+'\n'+
+  'Розкид часу підйому: '+hm(s.upVar)+'\n'+(s.q?'Якість (1–5): '+s.q.toFixed(1).replace('.',',')+'\n':'')+
+  'Кава після 14:00: '+caf+' дн. · алкоголь: '+alc+' дн. · денний сон: '+nap+' дн.';
+}
+function bReport(){
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{per=+b.dataset.p;render()});
+  const c=$('#copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText($('#rep').textContent);c.textContent='Скопійовано'}catch(e){const r=document.createRange();r.selectNodeContents($('#rep'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);c.textContent='Виділено, скопіюйте вручну'}};
+}
+
+/* ---------- налаштування / онбординг ---------- */
+function openSettings(first){
+  const st=Object.assign({name:'',goal:8,wake:'07:00'},S.settings||{});let confirmClear=false;
+  const draw=()=>{$('#sheet').innerHTML='<div class="sheet"><div class="p">'+
+    '<h1 style="font-size:26px;margin-bottom:6px">'+(first?'Привіт! Налаштуймо під вас':'Налаштування')+'</h1>'+
+    (first?'<p class="lbl" style="margin:0 0 14px">Три питання, все можна змінити пізніше. Дані зберігаються лише для вас.</p>':'')+
+    '<div class="card"><div class="lbl" style="margin-bottom:6px">Як до вас звертатися</div><input type="text" id="sn" maxlength="30" placeholder="Імʼя" value="'+esc(st.name)+'">'+
+    '<div class="f" style="margin-top:8px"><div class="t">Ціль сну</div>'+stp('goal',st.goal,'год')+'</div>'+
+    '<div class="f"><div class="t">Бажаний час підйому</div><input type="time" id="sw" value="'+esc(st.wake)+'"></div></div>'+
+    '<button class="btn w" id="sok">'+(first?'Почати':'Готово')+'</button>'+
+    (first?'<div style="height:8px"></div><button class="btn ghost w" id="sskip">Пропустити</button>':
+    '<div class="card" style="margin-top:12px"><div class="h2">Резервна копія</div><p class="lbl" style="margin:0 0 10px">Записи зберігаються лише на цьому пристрої. Збережіть копію, щоб перенести їх на інший телефон.</p><div class="row"><button class="btn ghost" id="sexp" style="flex:1">Зберегти файл</button><label class="btn ghost" style="flex:1;text-align:center;display:grid;place-items:center">Відновити<input type="file" id="simp" accept=".json,application/json" hidden></label></div><div class="saved" id="smsg"></div></div>'+
+    '<div style="height:4px"></div><button class="btn ghost w" id="sclr" style="color:var(--acc)">'+(confirmClear?'Точно стерти всі записи? Натисніть ще раз':'Стерти всі записи')+'</button>')+
+    '</div></div>';
+    $('#sn').oninput=e=>st.name=e.target.value;$('#sw').onchange=e=>st.wake=e.target.value;
+    document.querySelectorAll('#sheet [data-s]').forEach(b=>b.onclick=()=>{st.goal=Math.max(5,Math.min(11,st.goal+.5*b.dataset.d));$('#v-goal').textContent=String(st.goal).replace('.',',')+' год'});
+    $('#sok').onclick=()=>{st.name=st.name.trim();S.settings=st;saveSettings();$('#sheet').innerHTML='';render()};
+    const sk=$('#sskip');if(sk)sk.onclick=()=>{S.settings={name:'',goal:8,wake:'07:00'};saveSettings();$('#sheet').innerHTML='';render()};
+    const ex=$('#sexp');if(ex)ex.onclick=async()=>{const data=JSON.stringify({app:'tysha',v:1,saved:TODAY,settings:S.settings,days:S.days});const name='tysha-'+TODAY+'.json';
+      try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data});$('#smsg').textContent='Збережено';return}}catch(e){}
+      try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#smsg').textContent='Файл збережено'}catch(e){$('#smsg').textContent='Не вдалося зберегти файл'}};
+    const im=$('#simp');if(im)im.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='tysha'||typeof j.days!=='object')throw 0;
+      const days={};Object.keys(j.days).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&j.days[k]&&typeof j.days[k]==='object')days[k]=j.days[k]});
+      S.days=Object.assign(S.days,days);if(j.settings&&typeof j.settings==='object')S.settings=j.settings;demo=null;saveSettings();Object.keys(days).forEach(saveDay);$('#sheet').innerHTML='';render()}catch(err){$('#smsg').textContent='Це не файл копії Тиші'}};
+    const cl=$('#sclr');if(cl)cl.onclick=()=>{if(!confirmClear){confirmClear=true;draw();return}
+      if(db)Object.keys(S.days).forEach(k=>db.doc('data/users/'+uid+'/d-'+k).delete().catch(()=>{}));S.days={};demo=null;lsSave();$('#sheet').innerHTML='';render()};
+    $('#sheet .sheet').onclick=e=>{if(e.target.classList.contains('sheet')&&!first){$('#sheet').innerHTML=''}};
+  };draw();
+}
+
+lsLoad();render();if(!S.settings)openSettings(true);connect();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+
+</body>
+</html>

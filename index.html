@@ -226,7 +226,7 @@ function makeDemo(){
     const t=x=>pad(Math.floor(((x+1440)%1440)/60))+':'+pad(((x%60)+60)%60);
     days[k]={n:{bed:t(bm),try:t(bm+10),lat,wakes:w,waso,wake:t(wake),up:t(up),q:1+Math.floor(r()*5)%5||3,en:2+Math.floor(r()*3),md:2+Math.floor(r()*3),caf:r()>.6,alc:r()>.85,nap:r()>.8?20:0}};
   });
-  days[addD(TODAY,-20)].sc={score:14};days[addD(TODAY,-6)].sc={score:10};
+  days[addD(TODAY,-20)].isi={score:18};days[addD(TODAY,-6)].isi={score:12};
   return{settings:{name:'Олено',goal:8,wake:'07:00',cbt:{screen:{risks:[]},read:{0:true,1:true,2:true},win:{len:390,wake:'07:00',start:addD(TODAY,-10),last:addD(TODAY,-10)}}},days};
 }
 
@@ -341,26 +341,32 @@ function bProtect(){
   const bl=$('#blater');if(bl)bl.onclick=()=>{try{localStorage.setItem('tysha.bsnooze',addD(TODAY,2))}catch(e){}render()};
 }
 
-/* ---------- самооцінка безсоння (власна, не діагностичний тест) ---------- */
-const SQ=[['Наскільки важко вам засинати?',['Зовсім ні','Трохи','Помірно','Сильно','Дуже сильно']],
- ['Наскільки важко спати без тривалих пробуджень уночі?',['Зовсім ні','Трохи','Помірно','Сильно','Дуже сильно']],
- ['Чи прокидаєтесь ви зарано і вже не можете заснути?',['Ніколи','Рідко','Іноді','Часто','Майже щодня']],
- ['Наскільки поганий сон заважає вам удень: енергії, увазі, настрою?',['Зовсім ні','Трохи','Помірно','Сильно','Дуже сильно']],
- ['Наскільки вас турбує чи засмучує ваш сон?',['Зовсім ні','Трохи','Помірно','Сильно','Дуже сильно']]];
-const scList=()=>Object.keys(D().days).filter(k=>D().days[k].sc).sort().map(k=>({k,v:D().days[k].sc.score}));
-const scBand=v=>v<=5?'майже не турбує':v<=10?'помірні складності':v<=15?'виразні складності':'сильні складності';
+/* ---------- Індекс тяжкості безсоння (ISI), неофіційний переклад ---------- */
+const SEV=['Немає','Легкі','Помірні','Значні','Дуже значні'];
+const SQ=[['Труднощі із засинанням',SEV],
+ ['Труднощі з підтриманням сну (пробудження вночі)',SEV],
+ ['Проблема зарано прокидатися',SEV],
+ ['Наскільки ви ЗАДОВОЛЕНІ чи незадоволені своїм теперішнім сном?',['Дуже задоволені','Задоволені','Нейтрально','Незадоволені','Дуже незадоволені']],
+ ['Наскільки, на вашу думку, проблеми зі сном ЗАВАЖАЮТЬ вашому денному життю (втома вдень, робота чи щоденні справи, концентрація, памʼять, настрій тощо)?',['Зовсім не заважають','Трохи','Певною мірою','Сильно','Дуже сильно']],
+ ['Наскільки ПОМІТНО для інших, що проблеми зі сном погіршують якість вашого життя?',['Зовсім не помітно','Ледь помітно','Певною мірою','Помітно','Дуже помітно']],
+ ['Наскільки вас ТУРБУЮТЬ чи засмучують теперішні проблеми зі сном?',['Зовсім ні','Трохи','Певною мірою','Сильно','Дуже сильно']]];
+const SQ_INTRO=['Оцініть, будь ласка, ТЯЖКІСТЬ проблем зі сном за останні 2 тижні.','','','','','',''];
+const ISI_SRC='<b>Індекс тяжкості безсоння</b> (Insomnia Severity Index, ISI). © Charles M. Morin, 1993, 1996, 2000, 2006. Джерело: Bastien C.H., Vallières A., Morin C.M. Validation of the Insomnia Severity Index as an outcome measure for insomnia research. <i>Sleep Medicine</i>, 2001; 2(4): 297–307. Опитувальник розповсюджує Mapi Research Trust. <b>Переклад українською неофіційний</b>, не валідований і зроблений лише для некомерційної самооцінки. Усі права належать правовласникам.';
+const isiOf=d=>d.isi?d.isi.score:null;
+const scList=()=>Object.keys(D().days).filter(k=>D().days[k].isi).sort().map(k=>({k,v:D().days[k].isi.score}));
+const scBand=v=>v<=7?'немає клінічно значущого безсоння':v<=14?'підпорогове безсоння':v<=21?'клінічне безсоння помірної тяжкості':'клінічне безсоння тяжкого ступеня';
 const scDue=()=>{const l=scList();return !l.length||daysBetween(l[l.length-1].k,TODAY)>=14};
 function scCard(){
   if(!scDue())return '';const l=scList();
-  return '<div class="card"><div class="h2">'+(l.length?'Час для самооцінки':'Почнімо з самооцінки')+'</div><p style="margin:0 0 10px">'+(l.length?'Минуло два тижні. Пʼять питань, хвилина часу: так буде видно, що змінилося.':'Пʼять питань про останні два тижні. Через два тижні ви зможете порівняти.')+'</p><button class="btn w" id="scgo">Пройти</button></div>';
+  return '<div class="card"><div class="h2">'+(l.length?'Час для опитувальника':'Почнімо з опитувальника')+'</div><p style="margin:0 0 10px">'+(l.length?'Минуло два тижні. Сім питань, дві хвилини: так буде видно, що змінилося.':'Сім питань про останні два тижні (Індекс тяжкості безсоння). Через два тижні ви зможете порівняти.')+'</p><button class="btn w" id="scgo">Пройти</button></div>';
 }
 function openSC(){
   const a=[];const draw=()=>{const i=a.length;
-    if(i===SQ.length){const v=a.reduce((x,y)=>x+y,0);if(demo)demo=null;const d=S.days[TODAY]=S.days[TODAY]||{};d.sc={a:a.slice(),score:v};saveDay(TODAY);
+    if(i===SQ.length){const v=a.reduce((x,y)=>x+y,0);if(demo)demo=null;const d=S.days[TODAY]=S.days[TODAY]||{};d.isi={a:a.slice(),score:v};saveDay(TODAY);
       const l=scList(),prev=l.length>1?l[l.length-2].v:null;
-      $('#sheet').innerHTML='<div class="sheet"><div class="p"><h1 style="font-size:26px;margin-bottom:8px">Ваш результат</h1><div class="card"><div class="big">'+v+' <span class="lbl" style="font-size:16px">з 20</span></div><div style="margin-top:6px;font-weight:600">'+scBand(v)+'</div>'+(prev!==null?'<p style="margin:8px 0 0">Минулого разу: '+prev+'. '+(v<prev?'Стало легше.':v>prev?'Зараз складніше. Таке буває на початку вікна сну.':'Без змін.')+'</p>':'')+'</div><p class="lbl" style="margin:0 0 12px">Це самооцінка для відстеження змін, а не діагноз. Якщо результат вище 15 або безсоння триває понад 3 місяці, варто показати звіт лікарю.</p><button class="btn w" id="scok">Готово</button></div></div>';
+      $('#sheet').innerHTML='<div class="sheet"><div class="p"><h1 style="font-size:26px;margin-bottom:8px">Ваш результат</h1><div class="card"><div class="big">'+v+' <span class="lbl" style="font-size:16px">з 28</span></div><div style="margin-top:6px;font-weight:600">'+scBand(v)+'</div><div class="lbl" style="margin-top:4px">0–7 немає · 8–14 підпорогове · 15–21 помірне · 22–28 тяжке</div>'+(prev!==null?'<p style="margin:8px 0 0">Минулого разу: '+prev+'. '+(v<prev?'Стало легше.':v>prev?'Зараз складніше. Таке буває на початку вікна сну.':'Без змін.')+'</p>':'')+'</div>'+(v>=15?'<p style="margin:0 0 10px"><b>Рекомендуємо показати цей результат і звіт лікарю.</b> Вікно сну за такого рівня краще проходити під наглядом фахівця.</p>':'')+'<p class="lbl" style="margin:0 0 10px">Результат орієнтовний і не є діагнозом. Діагноз може встановити лише лікар.</p><p class="lbl" style="margin:0 0 12px;font-size:12px">'+ISI_SRC+'</p><button class="btn w" id="scok">Готово</button></div></div>';
       $('#scok').onclick=()=>{$('#sheet').innerHTML='';render()};return}
-    $('#sheet').innerHTML='<div class="sheet"><div class="p"><div class="row sp"><span class="lbl">Питання '+(i+1)+' з '+SQ.length+'</span><button class="ib" id="scx" aria-label="Закрити" style="width:44px;height:44px">×</button></div><h1 style="font-size:22px;margin:10px 0 14px">'+SQ[i][0]+'</h1><p class="lbl" style="margin:-6px 0 12px">За останні два тижні</p>'+SQ[i][1].map((t,j)=>'<button class="btn ghost w" data-sa="'+j+'" style="margin-bottom:8px;text-align:left">'+t+'</button>').join('')+'</div></div>';
+    $('#sheet').innerHTML='<div class="sheet"><div class="p"><div class="row sp"><span class="lbl">Питання '+(i+1)+' з '+SQ.length+'</span><button class="ib" id="scx" aria-label="Закрити" style="width:44px;height:44px">×</button></div>'+(i<3?'<p class="lbl" style="margin:10px 0 0">Оцініть ТЯЖКІСТЬ проблем зі сном за останні 2 тижні</p>':'')+'<h1 style="font-size:22px;margin:10px 0 14px">'+SQ[i][0]+'</h1>'+SQ[i][1].map((t,j)=>'<button class="btn ghost w" data-sa="'+j+'" style="margin-bottom:8px;text-align:left"><span class="lbl" style="margin-right:8px">'+j+'</span>'+t+'</button>').join('')+(i===0?'<p class="lbl" style="margin:10px 0 0;font-size:12px">'+ISI_SRC+'</p>':'')+'</div></div>';
     document.querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>{a.push(+b.dataset.sa);draw()});$('#scx').onclick=()=>{$('#sheet').innerHTML=''};
   };draw();
 }
@@ -495,7 +501,7 @@ function vProg(){
     const bed=tHM(mins(p.wake)-p.rec);
     main='<div class="card"><div class="h2">Ваше вікно сну</div><p style="margin:0 0 10px">За тиждень ви спали в середньому <b>'+hm(p.s7.tst)+'</b> при '+hm(p.s7.tib)+' у ліжку. Пропонуємо вікно <b>'+hm(p.rec)+'</b>:</p><div class="big" style="color:var(--sleep);margin-bottom:10px">'+bed+' – '+esc(p.wake)+'</div><p class="lbl" style="margin:0 0 10px">Час підйому з налаштувань, його можна змінити там.</p><button class="btn w" id="startwin">Почати вікно сну</button></div>';
   }
-  return seg+main+'<button class="btn ghost w" id="scgo2" style="margin-bottom:12px">Самооцінка безсоння'+(scList().length?' · остання '+scList().slice(-1)[0].v+' з 20':'')+'</button><div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря. У кризі: 103 / 112, Lifeline Ukraine 7333.</p>';
+  return seg+main+'<button class="btn ghost w" id="scgo2" style="margin-bottom:12px">Індекс тяжкості безсоння'+(scList().length?' · останній '+scList().slice(-1)[0].v+' з 28':'')+'</button><div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря. У кризі: 103 / 112, Lifeline Ukraine 7333.</p>';
 }
 function bProg(){
   bGo();
@@ -562,7 +568,7 @@ function weeklyCard(){
   const rows=W.map(x=>'<div class="tl tlw"><span class="lbl">'+short(addD(x.end,-6))+'</span><div class="tr" style="height:20px"><div class="tst" style="left:0;top:4px;bottom:4px;width:'+(x.st?x.st.se:0)+'%"></div><div style="position:absolute;left:85%;top:-3px;bottom:-3px;border-left:1.5px dashed var(--mute)"></div></div><span class="v">'+(x.st?x.st.se+'%':'—')+'</span></div>').join('');
   const sc=scList();
   return '<div class="card"><div class="h2">Прогрес по тижнях</div><p class="lbl" style="margin:0 0 8px">Ефективність сну: яку частку часу в ліжку ви спите. Пунктир — 85%.</p>'+rows+
-   (sc.length?'<div class="h2" style="margin-top:16px">Самооцінка безсоння</div>'+sc.map(x=>'<div class="tl tlw"><span class="lbl">'+short(x.k)+'</span><div class="tr" style="height:20px"><div class="tib" style="left:0;width:'+(x.v/20*100)+'%;background:var(--acc);opacity:.75"></div></div><span class="v">'+x.v+' з 20</span></div>').join('')+'<p class="lbl" style="margin:6px 0 0">Менше — краще.</p>':'')+'</div>';
+   (sc.length?'<div class="h2" style="margin-top:16px">Індекс тяжкості безсоння</div>'+sc.map(x=>'<div class="tl tlw"><span class="lbl">'+short(x.k)+'</span><div class="tr" style="height:20px"><div class="tib" style="left:0;width:'+(x.v/28*100)+'%;background:var(--acc);opacity:.75"></div></div><span class="v">'+x.v+' з 28</span></div>').join('')+'<p class="lbl" style="margin:6px 0 0">Менше — краще.</p>':'')+'</div>';
 }
 function repText(s){
   const caf=s.ns.filter(n=>n.caf).length,alc=s.ns.filter(n=>n.alc).length,nap=s.ns.filter(n=>n.nap>0).length;
@@ -570,7 +576,7 @@ function repText(s){
   'Середній сон: '+hm(s.tst)+'\nЧас у ліжку: '+hm(s.tib)+'\nЕфективність сну: '+s.se+'%\n'+
   'Засинання: '+s.lat+' хв у середньому\nПробуджень за ніч: '+s.wakes.toFixed(1).replace('.',',')+'\n'+
   'Розкид часу підйому: '+hm(s.upVar)+'\n'+(s.q?'Якість (1–5): '+s.q.toFixed(1).replace('.',',')+'\n':'')+
-  'Кава після 14:00: '+caf+' дн. · алкоголь: '+alc+' дн. · денний сон: '+nap+' дн.'+(()=>{const l=scList();return l.length?'\nСамооцінка безсоння (0–20, менше краще): '+l.map(x=>short(x.k)+' — '+x.v).join(', '):''})()+(()=>{const e=s.ns.filter(n=>n.en);return e.length?'\nЕнергія вдень (1–5): '+(e.reduce((x,n)=>x+n.en,0)/e.length).toFixed(1).replace('.',','):''})();
+  'Кава після 14:00: '+caf+' дн. · алкоголь: '+alc+' дн. · денний сон: '+nap+' дн.'+(()=>{const l=scList();return l.length?'\nІндекс тяжкості безсоння ISI (0–28, неофіційний переклад): '+l.map(x=>short(x.k)+' — '+x.v).join(', '):''})()+(()=>{const e=s.ns.filter(n=>n.en);return e.length?'\nЕнергія вдень (1–5): '+(e.reduce((x,n)=>x+n.en,0)/e.length).toFixed(1).replace('.',','):''})();
 }
 function bReport(){
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{per=+b.dataset.p;render()});
@@ -589,8 +595,10 @@ const TERMS=()=>'<h1 style="font-size:24px;margin-bottom:10px">Умови вик
 '<p><b>4. Коли потрібна негайна допомога.</b> Якщо вам загрожує небезпека або є думки про самогубство чи самоушкодження, телефонуйте 103 або 112. Лінія психологічної підтримки Lifeline Ukraine: 7333 (безкоштовно, цілодобово). Застосунок не відстежує ваш стан і не може викликати допомогу.</p>'+
 '<p><b>5. Відповідальність.</b> Ви користуєтесь застосунком добровільно, на власний розсуд і під власну відповідальність. Застосунок надається «як є», без будь‑яких гарантій щодо результату, точності чи безперервної роботи. У межах, дозволених законом, авторка не несе відповідальності за будь‑які наслідки рішень, ухвалених на підставі матеріалів застосунку, та за втрату записів.</p>'+
 '<p><b>6. Матеріали.</b> Уроки мають загальний освітній характер і не враховують ваших індивідуальних обставин.</p>'+
-'<p><b>7. Зміни.</b> Умови можуть оновлюватись. Про суттєві зміни застосунок попросить вашої згоди повторно.</p>'+
-'<p class="lbl">Редакція від 3 грудня 2026 року.</p>';
+'<p><b>7. Матеріали третіх осіб.</b> Застосунок містить неофіційний український переклад опитувальника «Індекс тяжкості безсоння» (Insomnia Severity Index, ISI). © Charles M. Morin, 1993–2006; Bastien, Vallières, Morin, Sleep Medicine, 2001. Переклад не валідований, використовується безкоштовно й некомерційно лише для самооцінки та не є засобом діагностики. Усі права на опитувальник належать правовласникам. Якщо ви правовласник і заперечуєте проти такого використання, напишіть за контактом нижче, і матеріал буде прибрано найближчим часом.</p>'+
+'<p><b>8. Некомерційність.</b> Застосунок безкоштовний, не містить реклами, платних функцій і не збирає дані користувачів.</p>'+
+'<p><b>9. Зміни.</b> Умови можуть оновлюватись. Про суттєві зміни застосунок попросить вашої згоди повторно.</p>'+
+'<p class="lbl">Редакція від 3 грудня 2026 року.</p><p class="lbl">Звʼязок: github.com/sashapnmr-netizen/tysha</p>';
 const PRIV=()=>'<h1 style="font-size:24px;margin-bottom:10px">Конфіденційність</h1>'+
 '<p><b>Ми не збираємо ваших даних.</b> У застосунку немає реєстрації, реклами, аналітики, трекерів і сторонніх скриптів. Авторка не отримує, не бачить, не зберігає і нікому не передає ваші записи.</p>'+
 '<p><b>Де зберігаються записи.</b> Щоденник, налаштування й нотатки зберігаються '+where()+'. Вони не надсилаються на жоден сервер авторки.</p>'+

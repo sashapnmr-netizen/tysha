@@ -3,20 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Тиша: щоденник сну і програма КПТ-Б для самодопомоги при безсонні.">
+<meta name="description" content="Тиша: щоденник сну і програма самодопомоги за принципами КПТ-Б. Не замінює лікаря.">
 <meta name="theme-color" content="#f1ede6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Тиша">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Тиша · щоденник сну</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <style>
@@ -114,6 +111,9 @@ nav svg{width:24px;height:24px}
 .sheet{position:fixed;inset:0;background:#0007;z-index:9;display:flex;align-items:flex-end;justify-content:center}
 .sheet .p{background:var(--bg);width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
 .empty li{margin:8px 0}
+.doc p{margin:0 0 12px;font-size:15px}
+.doc a{color:var(--acc)}
+.btn[disabled]{cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.orb{transition:none!important}}
 </style>
 
@@ -316,9 +316,11 @@ const LESSONS=[
  ['Як працює сон',1,'Сон тримається на двох механізмах. Перший — «тиск сну»: що довше ми не спимо, то сильніше хочеться спати. Другий — внутрішній годинник, який щодня підлаштовується під час підйому і ранкове світло.\n\nКоли ми довго лежимо в ліжку без сну, відсипаємось уранці чи дрімаємо вдень, тиск сну розряджається, і ввечері заснути важче. Програма відновлює обидва механізми.'],
  ['Ліжко лише для сну',1,'За роки безсоння мозок звикає: ліжко — місце, де тривожно і не спиться. Цей звʼязок можна переписати.\n\n• Лягайте, тільки коли відчуваєте сонливість, а не втому.\n• Якщо не вдається заснути приблизно 20 хвилин, встаньте і вийдіть з ліжка.\n• У ліжку лише сон і близькість: без телефону, серіалів, роботи.\n• Підйом в один і той самий час щодня, навіть після поганої ночі.'],
  ['Вікно сну',2,'Вікно сну — це час, який ви проводите в ліжку. Спершу його стискають до того, скільки ви реально спите (але не менше 5 годин). Сон стає щільнішим, засинання швидшим.\n\nПерші 1–2 тижні можлива сонливість удень. Це очікувано і минає. Будьте обережні за кермом.\n\nЩотижня вікно коригують на 15 хвилин: якщо ефективність сну 90% і більше, вікно збільшують.'],
+ ['Сонливість чи втома?',2,'Сонливість — це коли повіки злипаються і голова «падає». Втома — це виснаження, але заснути не виходить.\n\nЛягайте в ліжко лише на сонливість, навіть якщо вікно сну вже почалось. Якщо вдень сонливість сильна, не керуйте авто й не працюйте з небезпечним обладнанням, а на тижневій корекції відмітьте це.'],
  ['Думки про сон',3,'«Якщо я не посплю 8 годин, завтра все зруйнується». Такі думки підсилюють тривогу, а тривога заважає спати.\n\nСпробуйте помітити думку і поставити їй питання: чи справді так було щоразу? Що я вже робив(ла) після поганої ночі? Часто ми справляємось краще, ніж прогнозуємо.\n\nОдна погана ніч не скасовує прогресу.'],
  ['Відкладене хвилювання',3,'Виділіть 15 хвилин увечері, за 2–3 години до сну, щоб записати все, що турбує, і поруч — один наступний крок.\n\nЯкщо думка приходить уночі, скажіть собі: «Я подумаю про це завтра о 18:00» і запишіть її в «Кошик думок».'],
- ['Розслаблення і ритуал',4,'Тілу потрібен перехід від дня до сну. За 60–90 хвилин до вікна сну приглушіть світло, відкладіть екрани, оберіть спокійне заняття.\n\nДихання 4‑7‑8 і сканування тіла знижують збудження. Вони не «вмикають» сон, а прибирають те, що йому заважає.']];
+ ['Розслаблення і ритуал',4,'Тілу потрібен перехід від дня до сну. За 60–90 хвилин до вікна сну приглушіть світло, відкладіть екрани, оберіть спокійне заняття.\n\nДихання 4‑7‑8 і сканування тіла знижують збудження. Вони не «вмикають» сон, а прибирають те, що йому заважає.'],
+ ['Як утримати результат',6,'Програма зазвичай триває 6–8 тижнів. Коли ефективність сну тримається на рівні 85–90%, а вікно сну вже не росте, основну роботу зроблено.\n\nПісля програми безсоння може повертатись у стресові періоди. Це нормально. Головне — не повертати старі звички: не лежати довго без сну, не відсипатись, не «надолужувати» сон.\n\nЯкщо кілька поганих ночей поспіль, поверніться до щоденника на тиждень і за потреби знову коротко застосуйте вікно сну. Якщо безсоння триває понад 3 місяці попри програму, зверніться до лікаря.']];
 const round15=m=>Math.round(m/15)*15;
 const tHM=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const cbt=()=>{const s=D().settings||{};return s.cbt||{}};
@@ -352,7 +354,7 @@ function vProg(){
   if(pseg==='calm')return seg+vCalm();
   if(pseg==='les'){const rd=cbt().read||{};return seg+LESSONS.map((l,i)=>'<div class="card"><div class="row sp" data-l="'+i+'" style="cursor:pointer"><div><div class="lbl">Тиждень '+l[1]+(rd[i]?' · прочитано':'')+'</div><div style="font-weight:700;font-size:16px">'+l[0]+'</div></div><span class="box" style="'+(rd[i]?'background:var(--ok);border-color:var(--ok)':'')+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span></div>'+(openL===i?'<div style="white-space:pre-line;margin-top:10px">'+l[2]+'</div><button class="btn ghost w" data-rd="'+i+'" style="margin-top:12px">'+(rd[i]?'Прочитано ✓':'Позначити прочитаним')+'</button>':'')+'</div>').join('')}
   const p=prog();
-  const stages=[['Спостереження','7 ночей щоденника, щоб побачити реальний сон',!!p.c.win||p.ready],['Перевірка безпеки','кілька питань перед вікном сну',!!p.c.screen],['Вікно сну','час у ліжку = реальний сон, але не менше 5 год',!!p.c.win],['Щотижнева корекція','±15 хвилин за ефективністю сну',p.week>2]];
+  const stages=[['Спостереження','7 ночей щоденника, щоб побачити реальний сон',!!p.c.win||p.ready],['Перевірка безпеки','кілька питань перед вікном сну',!!p.c.screen],['Вікно сну','час у ліжку = реальний сон, але не менше 5 год',!!p.c.win],['Щотижнева корекція','±15 хвилин за ефективністю сну',p.week>2],['Завершення','6–8 тижнів: закріпити результат',p.week>7]];
   let main='';
   if(p.c.win){
     main=winCard(p,false);
@@ -370,7 +372,7 @@ function vProg(){
     const bed=tHM(mins(p.wake)-p.rec);
     main='<div class="card"><div class="h2">Ваше вікно сну</div><p style="margin:0 0 10px">За тиждень ви спали в середньому <b>'+hm(p.s7.tst)+'</b> при '+hm(p.s7.tib)+' у ліжку. Пропонуємо вікно <b>'+hm(p.rec)+'</b>:</p><div class="big" style="color:var(--sleep);margin-bottom:10px">'+bed+' – '+esc(p.wake)+'</div><p class="lbl" style="margin:0 0 10px">Час підйому з налаштувань, його можна змінити там.</p><button class="btn w" id="startwin">Почати вікно сну</button></div>';
   }
-  return seg+main+'<div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря.</p>';
+  return seg+main+'<div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря. У кризі: 103 / 112, Lifeline Ukraine 7333.</p>';
 }
 function bProg(){
   bGo();
@@ -442,6 +444,57 @@ function bReport(){
   const c=$('#copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText($('#rep').textContent);c.textContent='Скопійовано'}catch(e){const r=document.createRange();r.selectNodeContents($('#rep'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);c.textContent='Виділено, скопіюйте вручну'}};
 }
 
+
+/* ---------- згода та правові тексти ---------- */
+const CONSENT_V=1;
+const inClaude=()=>!!db||/claude/.test(location.hostname)||!/^https?:/.test(location.protocol)&&false;
+const where=()=>db?'в особистому сховищі акаунта Claude':'лише на цьому пристрої, у памʼяті браузера';
+const TERMS=()=>'<h1 style="font-size:24px;margin-bottom:10px">Умови використання</h1>'+
+'<p><b>1. Що таке «Тиша».</b> Безкоштовний інформаційний застосунок для самодопомоги, що спирається на загальнодоступні принципи когнітивно‑поведінкової терапії безсоння (КПТ‑Б). Застосунок не є медичним виробом, не встановлює діагнозів, не призначає і не проводить лікування, не замінює консультацію лікаря, психотерапевта чи іншого фахівця.</p>'+
+'<p><b>2. Для кого.</b> Лише для повнолітніх (18+). Без погодження з лікарем не застосовуйте вікно сну (обмеження часу в ліжку), якщо у вас є або підозрюється: апное сну чи гучне хропіння із зупинками дихання, епілепсія, біполярний розлад, психоз, тяжка депресія, вагітність, підвищений ризик падінь, сильна денна сонливість, змінна чи нічна робота, або якщо ви щодня керуєте транспортом чи небезпечними механізмами.</p>'+
+'<p><b>3. Можливі ефекти.</b> У перші тижні обмеження сну можлива денна сонливість, зниження концентрації, дратівливість. Не керуйте транспортом і не виконуйте небезпечну роботу, якщо відчуваєте сонливість. Якщо стан погіршується, припиніть програму і зверніться до лікаря.</p>'+
+'<p><b>4. Коли потрібна негайна допомога.</b> Якщо вам загрожує небезпека або є думки про самогубство чи самоушкодження, телефонуйте 103 або 112. Лінія психологічної підтримки Lifeline Ukraine: 7333 (безкоштовно, цілодобово). Застосунок не відстежує ваш стан і не може викликати допомогу.</p>'+
+'<p><b>5. Відповідальність.</b> Ви користуєтесь застосунком добровільно, на власний розсуд і під власну відповідальність. Застосунок надається «як є», без будь‑яких гарантій щодо результату, точності чи безперервної роботи. У межах, дозволених законом, авторка не несе відповідальності за будь‑які наслідки рішень, ухвалених на підставі матеріалів застосунку, та за втрату записів.</p>'+
+'<p><b>6. Матеріали.</b> Уроки мають загальний освітній характер і не враховують ваших індивідуальних обставин.</p>'+
+'<p><b>7. Зміни.</b> Умови можуть оновлюватись. Про суттєві зміни застосунок попросить вашої згоди повторно.</p>'+
+'<p class="lbl">Редакція від 3 грудня 2026 року.</p>';
+const PRIV=()=>'<h1 style="font-size:24px;margin-bottom:10px">Конфіденційність</h1>'+
+'<p><b>Ми не збираємо ваших даних.</b> У застосунку немає реєстрації, реклами, аналітики, трекерів і сторонніх скриптів. Авторка не отримує, не бачить, не зберігає і нікому не передає ваші записи.</p>'+
+'<p><b>Де зберігаються записи.</b> Щоденник, налаштування й нотатки зберігаються '+where()+'. Вони не надсилаються на жоден сервер авторки.</p>'+
+'<p><b>Хостинг.</b> Сторінку застосунку розміщено на GitHub Pages (GitHub, Inc.). Як і будь‑який хостинг, GitHub може технічно фіксувати IP‑адресу та дані браузера під час завантаження сторінки, згідно з <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">політикою конфіденційності GitHub</a>. Ваші записи до GitHub не потрапляють.</p>'+
+'<p><b>Ваш контроль.</b> Ви можете будь‑коли стерти всі записи в налаштуваннях або очистивши дані браузера. Файл резервної копії зберігається там, куди ви його зберегли; бережіть його так само, як медичні документи. Якщо ви показуєте звіт лікарю, ви робите це самостійно.</p>'+
+'<p><b>Діти.</b> Застосунок не призначений для осіб до 18 років.</p>'+
+'<p class="lbl">Звʼязок з авторкою: github.com/sashapnmr-netizen/tysha. Редакція від 3 грудня 2026 року.</p>';
+function openDoc(html,back){$('#sheet').innerHTML='<div class="sheet"><div class="p doc">'+html+'<button class="btn w" id="dback" style="margin-top:8px">Назад</button></div></div>';$('#dback').onclick=back}
+const consentOk=()=>{try{if(+localStorage.getItem('tysha.consent')>=CONSENT_V)return true}catch(e){}return (S.settings?.consent||0)>=CONSENT_V};
+function openConsent(){
+  const items=['Мені виповнилося 18 років.','Я розумію, що «Тиша» — інструмент самодопомоги, а не медична допомога. Він не ставить діагнозів і не замінює лікаря чи психотерапевта.','Я знаю, що в разі небезпеки чи думок про самоушкодження треба телефонувати 103 / 112 або на лінію Lifeline Ukraine 7333.','Я розумію, що мої записи зберігаються '+where()+' і авторка їх не отримує.','Я прочитав(ла) і приймаю Умови використання та Політику конфіденційності.'];
+  const on=new Set();
+  const draw=()=>{$('#sheet').innerHTML='<div class="sheet"><div class="p">'+
+  '<h1 style="font-size:26px;margin-bottom:6px">Перш ніж почати</h1><p class="lbl" style="margin:0 0 12px">«Тиша» допомагає вести щоденник сну і проходити програму за принципами КПТ‑Б. Будь ласка, підтвердіть кожен пункт.</p>'+
+  '<div class="card">'+items.map((t,i)=>'<div class="chk'+(on.has(i)?' on':'')+'" data-ci="'+i+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><span>'+t+'</span></div>').join('')+'</div>'+
+  '<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="cterms" style="flex:1">Умови</button><button class="btn ghost" id="cpriv" style="flex:1">Конфіденційність</button></div>'+
+  '<button class="btn w" id="cok"'+(on.size<items.length?' disabled style="opacity:.45"':'')+'>Погоджуюсь і продовжую</button></div></div>';
+  document.querySelectorAll('[data-ci]').forEach(el=>el.onclick=()=>{const i=+el.dataset.ci;on.has(i)?on.delete(i):on.add(i);draw()});
+  $('#cterms').onclick=()=>openDoc(TERMS(),draw);$('#cpriv').onclick=()=>openDoc(PRIV(),draw);
+  $('#cok').onclick=()=>{if(on.size<items.length)return;try{localStorage.setItem('tysha.consent',String(CONSENT_V))}catch(e){}
+    if(S.settings){S.settings.consent=CONSENT_V;S.settings.consentAt=TODAY;saveSettings()}else S._consent=TODAY;
+    $('#sheet').innerHTML='';if(!S.settings)openSettings(true);else render()};
+  };draw();
+}
+
+/* ---------- нагадування через календар ---------- */
+function ics(){
+  const st=D().settings||{},w=cbt().win,wake=st.wake||'07:00';
+  const t=(m)=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+pad(m%60)+'00'};
+  const d=TODAY.replace(/-/g,'');const stamp=d+'T000000';
+  const ev=(id,time,title,desc)=>['BEGIN:VEVENT','UID:tysha-'+id+'@tysha','DTSTAMP:'+stamp,'DTSTART:'+d+'T'+time,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:'+title,'DESCRIPTION:'+desc,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT'];
+  let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tysha//UA','CALSCALE:GREGORIAN'];
+  L=L.concat(ev('diary',t(mins(wake)+30),'Тиша: щоденник сну','Хвилина на запис минулої ночі'));
+  L=L.concat(ev('ritual',t((w?mins(w.wake)-w.len:mins(wake)-(st.goal||8)*60)-60),'Тиша: вечірній ритуал','Приглушіть світло і відкладіть екрани'));
+  L.push('END:VCALENDAR');return L.join('\r\n');
+}
+
 /* ---------- налаштування / онбординг ---------- */
 function openSettings(first){
   const st=Object.assign({name:'',goal:8,wake:'07:00'},S.settings||{});let confirmClear=false;
@@ -454,25 +507,31 @@ function openSettings(first){
     '<button class="btn w" id="sok">'+(first?'Почати':'Готово')+'</button>'+
     (first?'<div style="height:8px"></div><button class="btn ghost w" id="sskip">Пропустити</button>':
     '<div class="card" style="margin-top:12px"><div class="h2">Резервна копія</div><p class="lbl" style="margin:0 0 10px">Записи зберігаються лише на цьому пристрої. Збережіть копію, щоб перенести їх на інший телефон.</p><div class="row"><button class="btn ghost" id="sexp" style="flex:1">Зберегти файл</button><label class="btn ghost" style="flex:1;text-align:center;display:grid;place-items:center">Відновити<input type="file" id="simp" accept=".json,application/json" hidden></label></div><div class="saved" id="smsg"></div></div>'+
+    '<div class="card"><div class="h2">Нагадування</div><p class="lbl" style="margin:0 0 10px">Додайте у календар телефону два щоденні нагадування: про щоденник зранку і про вечірній ритуал.</p><button class="btn ghost w" id="sics">Додати в календар</button><div class="saved" id="smsg2"></div></div>'+
+    '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="sterms" style="flex:1">Умови</button><button class="btn ghost" id="spriv" style="flex:1">Конфіденційність</button></div>'+
     '<div style="height:4px"></div><button class="btn ghost w" id="sclr" style="color:var(--acc)">'+(confirmClear?'Точно стерти всі записи? Натисніть ще раз':'Стерти всі записи')+'</button>')+
     '</div></div>';
     $('#sn').oninput=e=>st.name=e.target.value;$('#sw').onchange=e=>st.wake=e.target.value;
     document.querySelectorAll('#sheet [data-s]').forEach(b=>b.onclick=()=>{st.goal=Math.max(5,Math.min(11,st.goal+.5*b.dataset.d));$('#v-goal').textContent=String(st.goal).replace('.',',')+' год'});
-    $('#sok').onclick=()=>{st.name=st.name.trim();S.settings=st;saveSettings();$('#sheet').innerHTML='';render()};
-    const sk=$('#sskip');if(sk)sk.onclick=()=>{S.settings={name:'',goal:8,wake:'07:00'};saveSettings();$('#sheet').innerHTML='';render()};
+    $('#sok').onclick=()=>{st.name=st.name.trim();if(S._consent){st.consent=CONSENT_V;st.consentAt=S._consent;delete S._consent}S.settings=st;saveSettings();$('#sheet').innerHTML='';render()};
+    const sk=$('#sskip');if(sk)sk.onclick=()=>{S.settings={name:'',goal:8,wake:'07:00',consent:CONSENT_V,consentAt:S._consent||TODAY};delete S._consent;saveSettings();$('#sheet').innerHTML='';render()};
     const ex=$('#sexp');if(ex)ex.onclick=async()=>{const data=JSON.stringify({app:'tysha',v:1,saved:TODAY,settings:S.settings,days:S.days});const name='tysha-'+TODAY+'.json';
       try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data});$('#smsg').textContent='Збережено';return}}catch(e){}
       try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#smsg').textContent='Файл збережено'}catch(e){$('#smsg').textContent='Не вдалося зберегти файл'}};
     const im=$('#simp');if(im)im.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='tysha'||typeof j.days!=='object')throw 0;
       const days={};Object.keys(j.days).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&j.days[k]&&typeof j.days[k]==='object')days[k]=j.days[k]});
       S.days=Object.assign(S.days,days);if(j.settings&&typeof j.settings==='object')S.settings=j.settings;demo=null;saveSettings();Object.keys(days).forEach(saveDay);$('#sheet').innerHTML='';render()}catch(err){$('#smsg').textContent='Це не файл копії Тиші'}};
+    const sx=$('#sics');if(sx)sx.onclick=async()=>{const data=ics(),name='tysha-nagaduvannya.ics';
+      try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data});$('#smsg2').textContent='Відкрийте файл, щоб додати в календар';return}}catch(e){}
+      try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#smsg2').textContent='Відкрийте файл, щоб додати в календар'}catch(e){$('#smsg2').textContent='Не вдалося створити файл'}};
+    const tb=$('#sterms');if(tb)tb.onclick=()=>openDoc(TERMS(),draw);const pb=$('#spriv');if(pb)pb.onclick=()=>openDoc(PRIV(),draw);
     const cl=$('#sclr');if(cl)cl.onclick=()=>{if(!confirmClear){confirmClear=true;draw();return}
       if(db)Object.keys(S.days).forEach(k=>db.doc('data/users/'+uid+'/d-'+k).delete().catch(()=>{}));S.days={};demo=null;lsSave();$('#sheet').innerHTML='';render()};
     $('#sheet .sheet').onclick=e=>{if(e.target.classList.contains('sheet')&&!first){$('#sheet').innerHTML=''}};
   };draw();
 }
 
-lsLoad();render();if(!S.settings)openSettings(true);connect();
+lsLoad();render();if(!consentOk())openConsent();else if(!S.settings)openSettings(true);connect();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

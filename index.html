@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Тиша: щоденник сну і програма самодопомоги за принципами КПТ-Б. Не замінює лікаря.">
-<meta name="theme-color" content="#f1ede6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3eee6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100b08" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,23 +20,29 @@
 /* VOICE everyday, calm
    IDEA a warm athlete's notebook, but for nights: a sleep diary used in CBT-I
    PICTURE the ring of last night's sleep, and a night timeline of bed-to-up bars
-   COLOUR cream ground, white cards, terracotta accent, indigo for sleep itself
-   TYPE Manrope / system
+   COLOUR day: warm paper, clay accent, dusky violet sleep; night: amber on near-black, no blue
+   TYPE system UI, scalable via settings
    LAYOUT phone-first single column, fixed bottom nav with four tabs */
-:root{color-scheme:light dark;
---bg:light-dark(#f1ede6,#141311);--card:light-dark(#ffffff,#1f1d1a);--card2:light-dark(#f6f3ee,#272420);
---ink:light-dark(#1b1916,#f1ece3);--mute:light-dark(#77716a,#958e84);--line:light-dark(#e4ded4,#2f2c27);
---acc:light-dark(#d4532f,#ec6a45);--ok:light-dark(#2f8a57,#7fd3a0);--sleep:light-dark(#4b4fb8,#9ea2ff);--sleep2:light-dark(#dcdcf3,#2e2f52)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,html[data-mode=day]{color-scheme:light;
+--bg:#f3eee6;--card:#fffcf7;--card2:#f4efe7;--ink:#2b2420;--mute:#665b51;--line:#cfc4b5;--line2:#e6ded2;
+--acc:#9a4f2a;--onacc:#fff;--ok:#2d6e4a;--onok:#fff;--sleep:#5a5285;--onsleep:#fff;--sleep2:#e2dcec;--focus:#5a5285}
+/* Night: no short-wavelength (blue) light, low luminance, amber ink. Melanopsin cells are most sensitive near 480 nm. */
+html[data-mode=night]{color-scheme:dark;
+--bg:#100b08;--card:#1b1410;--card2:#251c15;--ink:#ecc999;--mute:#b89270;--line:#4a3828;--line2:#2c2119;
+--acc:#e0a060;--onacc:#1b1410;--ok:#d2b06a;--onok:#1b1410;--sleep:#c98a4e;--onsleep:#1b1410;--sleep2:#3a2a1e;--focus:#e0a060}
+html[data-mode=night] img,html[data-mode=night] svg{color-scheme:dark}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap,.sheet .p,nav .in{zoom:var(--z,1)}
 .wrap{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
 h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
 .sub{color:var(--mute);font-size:13px;margin-top:4px}
 .ib{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:20px;padding:16px;margin-bottom:12px}
 .lbl{font-size:13px;color:var(--mute)}
 .h2{font-size:17px;font-weight:700;margin:0 0 10px}
 .big{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
@@ -45,7 +51,7 @@ h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:80
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pill{background:var(--card2);border-radius:14px;padding:10px 12px}
 .pill b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.btn{border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 15px Manrope,system-ui;padding:13px 16px;cursor:pointer;min-height:46px}
+.btn{border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font:700 15px system-ui;padding:13px 16px;cursor:pointer;min-height:48px}
 .btn.ghost{background:var(--card2);color:var(--ink)}
 .btn.w{width:100%}
 .btn:active{transform:scale(.98)}
@@ -56,17 +62,18 @@ h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:80
 .bars{display:flex;align-items:flex-end;gap:4px;height:120px;position:relative;margin-top:8px}
 .bars i{flex:1;background:var(--sleep);border-radius:5px 5px 2px 2px;min-height:3px;cursor:pointer}
 .bars i.no{background:var(--line)}
-.bars .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--acc);pointer-events:none}
-.bars .goal span{position:absolute;right:0;top:-18px;font-size:12px;color:var(--acc);background:var(--card);padding-left:4px}
+.bars .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);pointer-events:none}
+.bars .goal span{position:absolute;right:0;top:-18px;font-size:12px;color:var(--mute);background:var(--card);padding-left:4px}
 .xl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
 .tip{display:flex;gap:12px;align-items:flex-start}
 .tip .dot{width:34px;height:34px;border-radius:12px;background:color-mix(in srgb,var(--sleep) 15%,transparent);color:var(--sleep);display:grid;place-items:center;flex:none}
 .chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;user-select:none}
 .chk:first-of-type{border-top:0}
-.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;color:var(--onok)}
 .chk.on .box{background:var(--ok);border-color:var(--ok)}
+.chk:not(.on) .box svg{visibility:hidden}
 .seg{display:flex;background:var(--card2);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 6px;font:600 14px Manrope,system-ui;color:var(--mute);cursor:pointer}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 6px;font:600 14px system-ui;color:var(--mute);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .dsw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .dsw b{font-size:16px;text-align:center;flex:1}
@@ -74,20 +81,21 @@ h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:80
 .f:first-child{border-top:0}
 .f .t{font-size:15px}
 .f .t small{display:block;font-size:12px;color:var(--mute)}
-input[type=time],input[type=text],textarea{font:600 16px Manrope,system-ui;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+input[type=time],input[type=text],textarea{font:600 16px system-ui;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 input[type=time]{width:112px;text-align:center;font-variant-numeric:tabular-nums}
 textarea{width:100%;min-height:84px;resize:vertical;font-weight:500}
 input[type=text]{width:100%}
 .st{display:flex;align-items:center;background:var(--card2);border-radius:12px;border:1px solid var(--line)}
-.st button{width:40px;height:40px;border:0;background:none;font:700 20px system-ui;color:var(--acc);cursor:pointer}
+.st button{width:44px;height:44px;border:0;background:none;font:700 20px system-ui;color:var(--acc);cursor:pointer}
 .st span{min-width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px Manrope,system-ui;cursor:pointer}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px system-ui;cursor:pointer}
+.chip{min-height:40px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .saved{font-size:12px;color:var(--ok);text-align:center;min-height:16px}
 .breath{position:relative;height:270px;display:grid;place-items:center}
-.orb{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--sleep) 55%,#fff),var(--sleep));transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out;box-shadow:0 0 0 18px color-mix(in srgb,var(--sleep) 10%,transparent)}
-.breath .bt{position:absolute;text-align:center;color:#fff;font-weight:700;pointer-events:none}
+.orb{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--sleep) 70%,var(--card)),var(--sleep));transform:scale(.7);transition-property:transform;transition-timing-function:ease-in-out;box-shadow:0 0 0 18px color-mix(in srgb,var(--sleep) 10%,transparent)}
+.breath .bt{position:absolute;text-align:center;color:var(--onsleep);font-weight:700;pointer-events:none}
 .breath .bt b{display:block;font-size:34px;font-variant-numeric:tabular-nums}
 .steps{margin:0;padding-left:20px}
 .steps li{margin:6px 0}
@@ -100,21 +108,26 @@ input[type=text]{width:100%}
 .tax div{display:flex;justify-content:space-between}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
-pre.rep{white-space:pre-wrap;font:500 14px/1.5 Manrope,system-ui;background:var(--card2);border-radius:14px;padding:12px;margin:0 0 10px}
+pre.rep{white-space:pre-wrap;font:500 14px/1.5 system-ui;background:var(--card2);border-radius:14px;padding:12px;margin:0 0 10px}
 .demo{background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.demo button{border:0;background:none;color:var(--acc);font:700 13px Manrope,system-ui;cursor:pointer}
+.demo button{border:0;background:none;color:var(--acc);font:700 13px system-ui;cursor:pointer}
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{border:0;background:none;color:var(--mute);font:600 11px Manrope,system-ui;display:grid;justify-items:center;gap:3px;padding:6px 0;cursor:pointer}
+nav button{border:0;background:none;color:var(--mute);font:600 12px system-ui;display:grid;justify-items:center;gap:3px;padding:6px 0;cursor:pointer}
 nav button.on{color:var(--acc)}
 nav svg{width:24px;height:24px}
-.sheet{position:fixed;inset:0;background:#0007;z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;background:#000a;z-index:9;display:flex;align-items:flex-end;justify-content:center}
 .sheet .p{background:var(--bg);width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
 .empty li{margin:8px 0}
 .doc p{margin:0 0 12px;font-size:15px}
 .doc a{color:var(--acc)}
 .btn[disabled]{cursor:not-allowed}
-@media(prefers-reduced-motion:reduce){.orb{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.orb{transition:none!important}.btn:active{transform:none}}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.nightcard{border-color:var(--acc)}
+.win{background:var(--sleep);border-color:var(--sleep);color:var(--onsleep)}
+html[data-mode=night] .win{background:var(--card2);color:var(--ink);border:1.5px solid var(--sleep)}
+html[data-mode=night] .win .big{color:var(--sleep)}
 </style>
 
 <div class="wrap" id="app">
@@ -222,12 +235,27 @@ const TABS=[
 let tab='today',dk=TODAY,per=7,breathT=null,pseg='plan',openL=null;
 try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
 function go(t){tab=t;stopBreath();try{history.replaceState(null,'','#'+t)}catch(e){}render();scrollTo(0,0)}
-$('#nav').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg>'+t[1]+'</button>').join('');
+$('#nav').setAttribute('aria-label','Розділи');$('#nav').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg>'+t[1]+'</button>').join('');
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 $('#gear').onclick=()=>openSettings(false);
 
 function greet(){const h=new Date().getHours(),n=D().settings?.name;const g=h<5?'Доброї ночі':h<12?'Доброго ранку':h<18?'Доброго дня':'Доброго вечора';return g+(n?', '+n:'')}
-function render(){
+function applyMode(st){st=st||S.settings||{};const m=st.mode||'auto',h=new Date().getHours();
+  let dark=false;try{dark=matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}
+  const n=m==='night'||(m==='auto'&&(h>=20||h<7||dark));const r=document.documentElement;r.dataset.mode=n?'night':'day';r.style.setProperty('--z',st.z||1);
+  document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.content=n?'#100b08':'#f3eee6')}
+function a11y(){
+  document.querySelectorAll('.chk').forEach(el=>{if(el.style.cursor==='default'){el.setAttribute('role','listitem');return}el.setAttribute('role','checkbox');el.tabIndex=0;el.setAttribute('aria-checked',el.classList.contains('on'))});
+  document.querySelectorAll('.chip,.seg button').forEach(el=>el.setAttribute('aria-pressed',el.classList.contains('on')));
+  document.querySelectorAll('#nav button').forEach(el=>{if(el.classList.contains('on'))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+  document.querySelectorAll('.saved').forEach(el=>el.setAttribute('aria-live','polite'));
+  document.querySelectorAll('.sheet').forEach(el=>{el.setAttribute('role','dialog');el.setAttribute('aria-modal','true')});
+  document.querySelectorAll('[data-l]').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-expanded',openL===+el.dataset.l)});
+}
+new MutationObserver(()=>{clearTimeout(a11y.t);a11y.t=setTimeout(a11y,0)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',e=>{const el=e.target;if((e.key==='Enter'||e.key===' ')&&el.matches&&el.matches('[role=checkbox],[role=button]:not(button)')){e.preventDefault();el.click()}});
+setInterval(()=>applyMode(),300000);
+function render(){applyMode();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   const T=TABS.find(t=>t[0]===tab);$('#ttl').textContent=tab==='today'?greet():T[1];
   const d=new Date();$('#sub').textContent=WD[d.getDay()]+', '+nice(TODAY);
@@ -246,20 +274,24 @@ function vToday(){
   if(!any)return '<div class="card"><div class="h2">Почнімо з першої ночі</div><p class="lbl" style="margin:0 0 10px">Щоранку кілька дотиків: коли лягли, коли заснули, коли прокинулись. За тиждень застосунок покаже ваш ритм і підкаже, що змінити.</p><ul class="empty steps"><li>Записати минулу ніч</li><li>Увечері відмітити ритуал</li><li>Спробувати дихання 4‑7‑8</li></ul><button class="btn w" data-go="diary">Записати минулу ніч</button><div style="height:8px"></div><button class="btn ghost w" id="showdemo">Подивитися з прикладом</button></div>'+vRitual();
   const n=night(TODAY),k14=range(TODAY,14),g=goal();
   let hero;
-  if(n){const c=calc(n);hero='<div class="card"><div class="hero"><div class="ring">'+ring(c.tst,g)+'<div class="c"><div class="big" style="font-size:30px">'+hmS(c.tst)+'</div><div class="lbl">сну з '+hmS(g)+'</div></div></div><div style="flex:1"><div class="lbl">Минула ніч</div><div style="font-weight:700;font-size:17px;margin:2px 0 8px;font-variant-numeric:tabular-nums">'+esc(n.bed)+' → '+esc(n.up)+'</div><div class="lbl">Якість</div><div style="font-weight:700">'+(n.q?QW[n.q-1]:'—')+'</div><button class="btn ghost" style="margin-top:10px;padding:8px 12px;min-height:36px" data-go="diary">Змінити</button></div></div>'+
+  if(n){const c=calc(n);hero='<div class="card"><div class="hero"><div class="ring">'+ring(c.tst,c.tib)+'<div class="c" role="img" aria-label="Сон '+hm(c.tst)+' з '+hm(c.tib)+' у ліжку"><div class="big" style="font-size:30px">'+hmS(c.tst)+'</div><div class="lbl">сну з '+hmS(c.tib)+'<br>у ліжку</div></div></div><div style="flex:1"><div class="lbl">Минула ніч</div><div style="font-weight:700;font-size:17px;margin:2px 0 8px;font-variant-numeric:tabular-nums">'+esc(n.bed)+' → '+esc(n.up)+'</div><div class="lbl">Якість</div><div style="font-weight:700">'+(n.q?QW[n.q-1]:'—')+'</div><button class="btn ghost" style="margin-top:10px;padding:8px 12px;min-height:36px" data-go="diary">Змінити</button></div></div>'+
    '<div class="grid3" style="margin-top:14px"><div class="pill"><span class="lbl">Засинання</span><b>'+(n.lat||0)+' хв</b></div><div class="pill"><span class="lbl">Пробуджень</span><b>'+(n.wakes||0)+'</b></div><div class="pill"><span class="lbl">Ефективність</span><b>'+c.se+'%</b></div></div></div>'}
   else hero='<div class="card"><div class="row sp"><div><div class="lbl">Минула ніч</div><div style="font-size:20px;font-weight:800;margin-top:2px">Ще не записана</div></div><button class="btn" data-go="diary">Записати</button></div></div>';
-  const vals=k14.map(k=>night(k)?calc(night(k)).tst:0),mx=Math.max(g*1.2,...vals);
-  const s7=stats(range(TODAY,7));
-  const chart='<div class="card"><div class="row sp"><div class="h2" style="margin:0">14 ночей</div><div class="lbl">середнє за 7: <b style="color:var(--ink)">'+(s7?hmS(s7.tst):'—')+'</b></div></div><div class="bars">'+vals.map((v,i)=>'<i class="'+(v?'':'no')+'" data-k="'+k14[i]+'" style="height:'+(v?v/mx*100:3)+'%" title="'+short(k14[i])+'"></i>').join('')+'<div class="goal" style="bottom:'+(g/mx*100)+'%"><span>ціль '+hmS(g)+'</span></div></div><div class="xl"><span>'+short(k14[0])+'</span><span>'+short(k14[13])+'</span></div></div>';
+  const vals=k14.map(k=>night(k)?calc(night(k)).tst:0);
+  const s7=stats(range(TODAY,7)),avg=s7?s7.tst:0,mx=Math.max(1,...vals)*1.1;
+  const chart='<div class="card"><div class="row sp"><div class="h2" style="margin:0">14 ночей</div><div class="lbl">середнє за 7: <b style="color:var(--ink)">'+(s7?hmS(s7.tst):'—')+'</b></div></div><div class="bars">'+vals.map((v,i)=>'<i class="'+(v?'':'no')+'" data-k="'+k14[i]+'" style="height:'+(v?v/mx*100:3)+'%" role="button" tabindex="0" aria-label="'+nice(k14[i])+': '+(v?hm(v):'немає запису')+'"></i>').join('')+(avg?'<div class="goal" style="bottom:'+(avg/mx*100)+'%"><span>середнє</span></div>':'')+'</div><div class="xl"><span>'+short(k14[0])+'</span><span>'+short(k14[13])+'</span></div></div>';
   const t='<div class="card tip"><div class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div><div><div class="lbl">Підказка дня</div><div style="margin-top:2px">'+esc(tip())+'</div></div></div>';
-  return installHint()+progToday()+hero+t+chart+vRitual();
+  return nightHelp()+installHint()+progToday()+hero+t+chart+vRitual();
+}
+function nightHelp(){
+  const h=new Date().getHours();if(!(h>=23||h<5))return '';
+  return '<div class="card nightcard"><div class="h2">Не спиться?</div><p style="margin:0 0 12px">Не дивіться на годинник і не рахуйте години. Якщо лежите без сну близько 20 хвилин, встаньте, посидьте в тьмяному теплому світлі й поверніться, коли з’явиться сонливість. Записати ніч можна зранку.</p><div class="row"><button class="btn" data-calm="1" style="flex:1">Дихання</button><button class="btn ghost" data-calm="2" style="flex:1">Кошик думок</button></div></div>';
 }
 function vRitual(){const r=day(TODAY).r||{},done=RIT.filter(x=>r[x[0]]).length;
   return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Вечірній ритуал</div><div class="lbl">'+done+' з '+RIT.length+'</div></div>'+RIT.map(x=>'<div class="chk'+(r[x[0]]?' on':'')+'" data-r="'+x[0]+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>'+x[1]+'</div>').join('')+'</div>'}
 function bRitual(){document.querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>{if(demo){demo=null}const d=S.days[TODAY]=S.days[TODAY]||{};d.r=d.r||{};d.r[el.dataset.r]=!d.r[el.dataset.r];saveDay(TODAY);render()})}
 function bGo(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dk=TODAY;go(b.dataset.go)})}
-function bToday(){const hx=$('#hintx');if(hx)hx.onclick=()=>{try{localStorage.setItem('tysha.hint','1')}catch(e){}render()};bGo();bRitual();const sd=$('#showdemo');if(sd)sd.onclick=()=>{demo=makeDemo();render()};
+function bToday(){document.querySelectorAll('[data-calm]').forEach(b=>b.onclick=()=>{pseg='calm';go('prog')});const hx=$('#hintx');if(hx)hx.onclick=()=>{try{localStorage.setItem('tysha.hint','1')}catch(e){}render()};bGo();bRitual();const sd=$('#showdemo');if(sd)sd.onclick=()=>{demo=makeDemo();render()};
   document.querySelectorAll('.bars i').forEach(b=>b.onclick=()=>{dk=b.dataset.k;tab='diary';render()})}
 
 function installHint(){
@@ -279,15 +311,15 @@ function vDiary(){
   return '<div class="dsw"><button class="ib" id="prev" aria-label="Попередня ніч">‹</button><b>Ніч на '+nice(dk)+'</b><button class="ib" id="next" aria-label="Наступна ніч"'+(dk>=TODAY?' disabled style="opacity:.35"':'')+'>›</button></div>'+
   (dk!==TODAY?'<button class="btn ghost w" id="tod" style="margin-bottom:12px">До сьогодні</button>':'')+
   '<div class="card"><div class="h2">Вечір</div>'+
-  '<div class="f"><div class="t">Ліг(ла) в ліжко</div><input type="time" id="bed" value="'+esc(n.bed)+'"></div>'+
-  '<div class="f"><div class="t">Почав(ла) засинати<small>вимкнули світло</small></div><input type="time" id="try" value="'+esc(n.try)+'"></div>'+
-  '<div class="f"><div class="t">Скільки засинав(ла)</div>'+stp('lat',n.lat,'хв')+'</div></div>'+
+  '<div class="f"><div class="t">Коли лягли в ліжко</div><input type="time" id="bed" value="'+esc(n.bed)+'"></div>'+
+  '<div class="f"><div class="t">Коли вимкнули світло<small>і почали засинати</small></div><input type="time" id="try" value="'+esc(n.try)+'"></div>'+
+  '<div class="f"><div class="t">Скільки часу засинали</div>'+stp('lat',n.lat,'хв')+'</div></div>'+
   '<div class="card"><div class="h2">Ніч</div>'+
   '<div class="f"><div class="t">Пробуджень</div>'+stp('wakes',n.wakes,'')+'</div>'+
-  '<div class="f"><div class="t">Не спав(ла) уночі<small>разом за всі пробудження</small></div>'+stp('waso',n.waso,'хв')+'</div></div>'+
+  '<div class="f"><div class="t">Час без сну вночі<small>разом за всі пробудження</small></div>'+stp('waso',n.waso,'хв')+'</div></div>'+
   '<div class="card"><div class="h2">Ранок</div>'+
-  '<div class="f"><div class="t">Остаточно прокинувся(лась)</div><input type="time" id="wake" value="'+esc(n.wake)+'"></div>'+
-  '<div class="f"><div class="t">Встав(ла) з ліжка</div><input type="time" id="up" value="'+esc(n.up)+'"></div>'+
+  '<div class="f"><div class="t">Остаточне пробудження</div><input type="time" id="wake" value="'+esc(n.wake)+'"></div>'+
+  '<div class="f"><div class="t">Коли встали з ліжка</div><input type="time" id="up" value="'+esc(n.up)+'"></div>'+
   '<div style="padding-top:10px"><div class="lbl" style="margin-bottom:8px">Якість сну</div><div class="chips">'+QW.map((w,i)=>'<button class="chip'+(n.q===i+1?' on':'')+'" data-q="'+(i+1)+'">'+w+'</button>').join('')+'</div></div></div>'+
   '<div class="card"><div class="h2">Що було напередодні</div><div class="chips">'+
   [['caf','Кава після 14:00'],['alc','Алкоголь'],['sport','Спорт увечері'],['stress','Стресовий день']].map(x=>'<button class="chip'+(n[x[0]]?' on':'')+'" data-b="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
@@ -317,7 +349,7 @@ const LESSONS=[
  ['Ліжко лише для сну',1,'За роки безсоння мозок звикає: ліжко — місце, де тривожно і не спиться. Цей звʼязок можна переписати.\n\n• Лягайте, тільки коли відчуваєте сонливість, а не втому.\n• Якщо не вдається заснути приблизно 20 хвилин, встаньте і вийдіть з ліжка.\n• У ліжку лише сон і близькість: без телефону, серіалів, роботи.\n• Підйом в один і той самий час щодня, навіть після поганої ночі.'],
  ['Вікно сну',2,'Вікно сну — це час, який ви проводите в ліжку. Спершу його стискають до того, скільки ви реально спите (але не менше 5 годин). Сон стає щільнішим, засинання швидшим.\n\nПерші 1–2 тижні можлива сонливість удень. Це очікувано і минає. Будьте обережні за кермом.\n\nЩотижня вікно коригують на 15 хвилин: якщо ефективність сну 90% і більше, вікно збільшують.'],
  ['Сонливість чи втома?',2,'Сонливість — це коли повіки злипаються і голова «падає». Втома — це виснаження, але заснути не виходить.\n\nЛягайте в ліжко лише на сонливість, навіть якщо вікно сну вже почалось. Якщо вдень сонливість сильна, не керуйте авто й не працюйте з небезпечним обладнанням, а на тижневій корекції відмітьте це.'],
- ['Думки про сон',3,'«Якщо я не посплю 8 годин, завтра все зруйнується». Такі думки підсилюють тривогу, а тривога заважає спати.\n\nСпробуйте помітити думку і поставити їй питання: чи справді так було щоразу? Що я вже робив(ла) після поганої ночі? Часто ми справляємось краще, ніж прогнозуємо.\n\nОдна погана ніч не скасовує прогресу.'],
+ ['Думки про сон',3,'«Якщо я не посплю 8 годин, завтра все зруйнується». Такі думки підсилюють тривогу, а тривога заважає спати.\n\nСпробуйте помітити думку і поставити їй питання: чи справді так було щоразу? Як мені вже вдавалося впоратися після поганої ночі? Часто ми справляємось краще, ніж прогнозуємо.\n\nОдна погана ніч не скасовує прогресу.'],
  ['Відкладене хвилювання',3,'Виділіть 15 хвилин увечері, за 2–3 години до сну, щоб записати все, що турбує, і поруч — один наступний крок.\n\nЯкщо думка приходить уночі, скажіть собі: «Я подумаю про це завтра о 18:00» і запишіть її в «Кошик думок».'],
  ['Розслаблення і ритуал',4,'Тілу потрібен перехід від дня до сну. За 60–90 хвилин до вікна сну приглушіть світло, відкладіть екрани, оберіть спокійне заняття.\n\nДихання 4‑7‑8 і сканування тіла знижують збудження. Вони не «вмикають» сон, а прибирають те, що йому заважає.'],
  ['Як утримати результат',6,'Програма зазвичай триває 6–8 тижнів. Коли ефективність сну тримається на рівні 85–90%, а вікно сну вже не росте, основну роботу зроблено.\n\nПісля програми безсоння може повертатись у стресові періоди. Це нормально. Головне — не повертати старі звички: не лежати довго без сну, не відсипатись, не «надолужувати» сон.\n\nЯкщо кілька поганих ночей поспіль, поверніться до щоденника на тиждень і за потреби знову коротко застосуйте вікно сну. Якщо безсоння триває понад 3 місяці попри програму, зверніться до лікаря.']];
@@ -340,8 +372,8 @@ function prog(){
 }
 function winCard(p,compact){
   const w=p.c.win,bed=tHM(mins(w.wake)-w.len);
-  return '<div class="card" style="background:var(--sleep);border-color:var(--sleep);color:#fff"><div class="row sp"><span style="opacity:.8;font-size:13px">Вікно сну · тиждень '+p.week+'</span><span style="opacity:.8;font-size:13px">'+hm(w.len)+'</span></div><div class="big" style="margin:8px 0 6px">'+bed+' – '+esc(w.wake)+'</div><div style="opacity:.85;font-size:14px">Лягайте не раніше '+bed+' і лише коли сонливо. Вставайте о '+esc(w.wake)+' щодня.</div>'+
-  (p.adj!==null&&compact?'<button class="btn" data-go="prog" style="background:#fff;color:var(--sleep);margin-top:12px">Час тижневої корекції</button>':'')+'</div>';
+  return '<div class="card win"><div class="row sp"><span style="opacity:.8;font-size:13px">Вікно сну · тиждень '+p.week+'</span><span style="opacity:.8;font-size:13px">'+hm(w.len)+'</span></div><div class="big" style="margin:8px 0 6px">'+bed+' – '+esc(w.wake)+'</div><div style="opacity:.85;font-size:14px">Лягайте не раніше '+bed+' і лише коли сонливо. Вставайте о '+esc(w.wake)+' щодня.</div>'+
+  (p.adj!==null&&compact?'<button class="btn" data-go="prog" style="background:var(--card);color:var(--ink);margin-top:12px">Час тижневої корекції</button>':'')+'</div>';
 }
 function progToday(){
   const p=prog();
@@ -359,7 +391,7 @@ function vProg(){
   if(p.c.win){
     main=winCard(p,false);
     if(p.adj!==null){main+='<div class="card"><div class="h2">Тижнева корекція</div><p style="margin:0 0 10px">Ефективність сну за тиждень <b>'+p.s7.se+'%</b>. '+(p.adj>0?'Сон став щільнішим, вікно можна збільшити на 15 хв.':p.adj<0?'Багато часу без сну в ліжку. Можна обережно скоротити вікно на 15 хв.':'Залишаємо вікно як є ще на тиждень.')+'</p>'+
-      (p.adj<0?'<div class="chk" data-dz="1"><span class="box"></span>Цього тижня я ледь не засинав(ла) за кермом чи в небезпечній ситуації</div>':'')+
+      (p.adj<0?'<div class="chk" data-dz="1"><span class="box"></span>Цього тижня бувало, що сильно хилило в сон за кермом чи в небезпечній ситуації</div>':'')+
       '<button class="btn w" id="adj" style="margin-top:10px">'+(p.adj>0?'Збільшити до '+hm(p.c.win.len+15):p.adj<0?'Скоротити до '+hm(p.c.win.len-15):'Добре, тримаю')+'</button></div>'}
     else main+='<div class="card"><div class="lbl">Наступна корекція</div><div style="font-weight:700">'+nice(addD(p.c.win.last,7))+'</div></div>';
     main+='<button class="btn ghost w" id="stopwin">Зупинити вікно сну</button>';
@@ -394,7 +426,7 @@ function bProg(){
 /* ---------- Практики ---------- */
 function vCalm(){
   const w=day(TODAY).worry||'';
-  return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Дихання 4‑7‑8</div><div class="lbl">4 цикли · ~1,5 хв</div></div><div class="breath"><div class="orb" id="orb"></div><div class="bt" id="bt"><b>4‑7‑8</b><span>вдих · пауза · видих</span></div></div><button class="btn w" id="bgo">Почати</button></div>'+
+  return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Дихання 4‑7‑8</div><div class="lbl">вдих 4 · пауза 7 · видих 8</div></div><div class="breath"><div class="orb" id="orb"></div><div class="bt" id="bt"><b>4‑7‑8</b></div></div><button class="btn w" id="bgo">Почати</button></div>'+
   '<div class="card"><div class="h2">Не вдається заснути</div><ol class="steps"><li>Не дивіться на годинник. Час уночі тягнеться довше, ніж є насправді.</li><li>Якщо минуло близько 20 хвилин, встаньте і перейдіть в іншу кімнату.</li><li>Тьмяне тепле світло, щось спокійне: паперова книжка, тиха музика.</li><li>Поверніться в ліжко, тільки коли повіки стануть важкими.</li><li>Вранці вставайте у звичний час, навіть після важкої ночі.</li></ol></div>'+
   '<div class="card"><div class="h2">Кошик думок</div><p class="lbl" style="margin:0 0 8px">Викладіть сюди все, що крутиться в голові. Воно почекає до ранку.</p><textarea id="worry" placeholder="Подзвонити..., не забути...">'+esc(w)+'</textarea><div class="saved" id="saved"></div></div>'+
   '<div class="card"><div class="h2">Сканування тіла</div><ol class="steps"><li>Ляжте зручно, видихайте довше, ніж вдихаєте.</li><li>Покладіть увагу на стопи. Дозвольте їм стати важкими.</li><li>Повільно рухайтесь угору: литки, коліна, стегна, живіт.</li><li>Груди, плечі, руки до кінчиків пальців.</li><li>Шия, щелепа, лоб. Розслабте язик і простір між бровами.</li></ol></div>';
@@ -403,12 +435,12 @@ function stopBreath(){clearTimeout(breathT);breathT=null}
 function bCalm(){
   $('#worry').oninput=e=>{if(demo)demo=null;const d=S.days[TODAY]=S.days[TODAY]||{};d.worry=e.target.value.slice(0,3000);saveDay(TODAY);$('#saved').textContent='Збережено'};
   const orb=$('#orb'),bt=$('#bt'),btn=$('#bgo');
-  const PH=[['Вдих',4,1],['Пауза',7,1],['Видих',8,.55]];
+  const PH=[['Вдих',4,1],['Пауза',7,1],['Видих',8,.7]];
   btn.onclick=()=>{
-    if(breathT){stopBreath();orb.style.transitionDuration='1s';orb.style.transform='scale(.55)';bt.innerHTML='<b>4‑7‑8</b><span>вдих · пауза · видих</span>';btn.textContent='Почати';return}
+    if(breathT){stopBreath();orb.style.transitionDuration='1s';orb.style.transform='scale(.7)';bt.innerHTML='<b>4‑7‑8</b>';btn.textContent='Почати';return}
     btn.textContent='Зупинити';let cyc=0,p=0,left=0;
     const step=()=>{
-      if(left<=0){if(p===3){p=0;cyc++}if(cyc>=4){stopBreath();bt.innerHTML='<b>✓</b><span>Добре. Тепер просто дихайте.</span>';btn.textContent='Ще раз';orb.style.transform='scale(.55)';return}
+      if(left<=0){if(p===3){p=0;cyc++}if(cyc>=4){stopBreath();bt.innerHTML='<b>✓</b><span>Добре. Тепер просто дихайте.</span>';btn.textContent='Ще раз';orb.style.transform='scale(.7)';return}
         const[l,s,sc]=PH[p];left=s;orb.style.transitionDuration=s+'s';orb.style.transform='scale('+sc+')';bt.dataset.l=l;p++}
       bt.innerHTML='<b>'+left+'</b><span>'+bt.dataset.l+'</span>';left--;breathT=setTimeout(step,1000)};
     step();
@@ -468,7 +500,7 @@ const PRIV=()=>'<h1 style="font-size:24px;margin-bottom:10px">Конфіденц
 function openDoc(html,back){$('#sheet').innerHTML='<div class="sheet"><div class="p doc">'+html+'<button class="btn w" id="dback" style="margin-top:8px">Назад</button></div></div>';$('#dback').onclick=back}
 const consentOk=()=>{try{if(+localStorage.getItem('tysha.consent')>=CONSENT_V)return true}catch(e){}return (S.settings?.consent||0)>=CONSENT_V};
 function openConsent(){
-  const items=['Мені виповнилося 18 років.','Я розумію, що «Тиша» — інструмент самодопомоги, а не медична допомога. Він не ставить діагнозів і не замінює лікаря чи психотерапевта.','Я знаю, що в разі небезпеки чи думок про самоушкодження треба телефонувати 103 / 112 або на лінію Lifeline Ukraine 7333.','Я розумію, що мої записи зберігаються '+where()+' і авторка їх не отримує.','Я прочитав(ла) і приймаю Умови використання та Політику конфіденційності.'];
+  const items=['Мені виповнилося 18 років.','Я розумію, що «Тиша» — інструмент самодопомоги, а не медична допомога. Він не ставить діагнозів і не замінює лікаря чи психотерапевта.','Я знаю, що в разі небезпеки чи думок про самоушкодження треба телефонувати 103 / 112 або на лінію Lifeline Ukraine 7333.','Я розумію, що мої записи зберігаються '+where()+' і авторка їх не отримує.','Умови використання та Політику конфіденційності прочитано, я їх приймаю.'];
   const on=new Set();
   const draw=()=>{$('#sheet').innerHTML='<div class="sheet"><div class="p">'+
   '<h1 style="font-size:26px;margin-bottom:6px">Перш ніж почати</h1><p class="lbl" style="margin:0 0 12px">«Тиша» допомагає вести щоденник сну і проходити програму за принципами КПТ‑Б. Будь ласка, підтвердіть кожен пункт.</p>'+
@@ -500,10 +532,11 @@ function openSettings(first){
   const st=Object.assign({name:'',goal:8,wake:'07:00'},S.settings||{});let confirmClear=false;
   const draw=()=>{$('#sheet').innerHTML='<div class="sheet"><div class="p">'+
     '<h1 style="font-size:26px;margin-bottom:6px">'+(first?'Привіт! Налаштуймо під вас':'Налаштування')+'</h1>'+
-    (first?'<p class="lbl" style="margin:0 0 14px">Три питання, все можна змінити пізніше. Дані зберігаються лише для вас.</p>':'')+
+    (first?'<p class="lbl" style="margin:0 0 14px">Усе можна змінити пізніше в налаштуваннях.</p>':'')+
     '<div class="card"><div class="lbl" style="margin-bottom:6px">Як до вас звертатися</div><input type="text" id="sn" maxlength="30" placeholder="Імʼя" value="'+esc(st.name)+'">'+
-    '<div class="f" style="margin-top:8px"><div class="t">Ціль сну</div>'+stp('goal',st.goal,'год')+'</div>'+
-    '<div class="f"><div class="t">Бажаний час підйому</div><input type="time" id="sw" value="'+esc(st.wake)+'"></div></div>'+
+
+    '<div class="f" style="margin-top:8px"><div class="t">Час підйому<small>щодня однаковий, це основа програми</small></div><input type="time" id="sw" value="'+esc(st.wake)+'"></div></div>'+
+    '<div class="card"><div class="h2">Вигляд</div><div class="lbl" style="margin-bottom:6px">Кольори</div><div class="seg3" role="group" aria-label="Кольори">'+[['auto','Авто'],['day','День'],['night','Ніч']].map(x=>'<button class="chip'+((st.mode||'auto')===x[0]?' on':'')+'" data-mode="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><p class="lbl" style="margin:6px 0 12px">Авто вмикає нічні кольори з 20:00 до 7:00: без синього світла, яке заважає виробленню мелатоніну.</p><div class="lbl" style="margin-bottom:6px">Розмір тексту</div><div class="seg3" role="group" aria-label="Розмір тексту">'+[[1,'А'],[1.15,'А+'],[1.3,'А++']].map(x=>'<button class="chip'+((st.z||1)===x[0]?' on':'')+'" data-z="'+x[0]+'" style="font-size:'+(14*x[0])+'px">'+x[1]+'</button>').join('')+'</div></div>'+
     '<button class="btn w" id="sok">'+(first?'Почати':'Готово')+'</button>'+
     (first?'<div style="height:8px"></div><button class="btn ghost w" id="sskip">Пропустити</button>':
     '<div class="card" style="margin-top:12px"><div class="h2">Резервна копія</div><p class="lbl" style="margin:0 0 10px">Записи зберігаються лише на цьому пристрої. Збережіть копію, щоб перенести їх на інший телефон.</p><div class="row"><button class="btn ghost" id="sexp" style="flex:1">Зберегти файл</button><label class="btn ghost" style="flex:1;text-align:center;display:grid;place-items:center">Відновити<input type="file" id="simp" accept=".json,application/json" hidden></label></div><div class="saved" id="smsg"></div></div>'+
@@ -512,9 +545,10 @@ function openSettings(first){
     '<div style="height:4px"></div><button class="btn ghost w" id="sclr" style="color:var(--acc)">'+(confirmClear?'Точно стерти всі записи? Натисніть ще раз':'Стерти всі записи')+'</button>')+
     '</div></div>';
     $('#sn').oninput=e=>st.name=e.target.value;$('#sw').onchange=e=>st.wake=e.target.value;
-    document.querySelectorAll('#sheet [data-s]').forEach(b=>b.onclick=()=>{st.goal=Math.max(5,Math.min(11,st.goal+.5*b.dataset.d));$('#v-goal').textContent=String(st.goal).replace('.',',')+' год'});
+    document.querySelectorAll('#sheet [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;applyMode(st);draw()});
+    document.querySelectorAll('#sheet [data-z]').forEach(b=>b.onclick=()=>{st.z=+b.dataset.z;applyMode(st);draw()});
     $('#sok').onclick=()=>{st.name=st.name.trim();if(S._consent){st.consent=CONSENT_V;st.consentAt=S._consent;delete S._consent}S.settings=st;saveSettings();$('#sheet').innerHTML='';render()};
-    const sk=$('#sskip');if(sk)sk.onclick=()=>{S.settings={name:'',goal:8,wake:'07:00',consent:CONSENT_V,consentAt:S._consent||TODAY};delete S._consent;saveSettings();$('#sheet').innerHTML='';render()};
+    const sk=$('#sskip');if(sk)sk.onclick=()=>{S.settings=Object.assign(st,{name:'',consent:CONSENT_V,consentAt:S._consent||TODAY});delete S._consent;saveSettings();$('#sheet').innerHTML='';render()};
     const ex=$('#sexp');if(ex)ex.onclick=async()=>{const data=JSON.stringify({app:'tysha',v:1,saved:TODAY,settings:S.settings,days:S.days});const name='tysha-'+TODAY+'.json';
       try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data});$('#smsg').textContent='Збережено';return}}catch(e){}
       try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#smsg').textContent='Файл збережено'}catch(e){$('#smsg').textContent='Не вдалося зберегти файл'}};

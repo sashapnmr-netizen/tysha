@@ -227,7 +227,8 @@ function makeDemo(){
     days[k]={n:{bed:t(bm),try:t(bm+10),lat,wakes:w,waso,wake:t(wake),up:t(up),q:1+Math.floor(r()*5)%5||3,en:2+Math.floor(r()*3),md:2+Math.floor(r()*3),caf:r()>.6,alc:r()>.85,nap:r()>.8?20:0}};
   });
   days[addD(TODAY,-20)].isi={score:18};days[addD(TODAY,-6)].isi={score:12};
-  return{settings:{name:'Олено',goal:8,wake:'07:00',cbt:{screen:{risks:[]},read:{0:true,1:true,2:true},win:{len:390,wake:'07:00',start:addD(TODAY,-10),last:addD(TODAY,-10)}}},days};
+  const mid='mdemo';range(TODAY,12).forEach((k,i)=>{days[k].mx={[mid]:{t:i%6===5?0:1,se:i<4?['sl']:[]}}});
+  return{settings:{name:'Олено',goal:8,wake:'07:00',meds:[{id:mid,name:'Препарат А (приклад)',dose:'15 мг',time:'22:00',start:addD(TODAY,-12),hist:[{d:addD(TODAY,-5),dose:'7,5 мг'}]}],cbt:{screen:{risks:[]},read:{0:true,1:true,2:true},win:{len:390,wake:'07:00',start:addD(TODAY,-10),last:addD(TODAY,-10)}}},days};
 }
 
 /* ---------- ui state ---------- */
@@ -397,6 +398,66 @@ function dayInsight(){
   return null;
 }
 
+
+/* ---------- журнал ліків (лише те, що призначив лікар) ---------- */
+const SE=[['sl','Сонливість зранку'],['dry','Сухість у роті'],['diz','Запаморочення'],['head','Головний біль'],['nau','Нудота'],['dream','Яскраві сни'],['rest','Неспокій']];
+const MEDWARN='<p class="lbl" style="margin:0 0 10px">Тиша не радить препаратів, доз чи змін. Вносьте лише те, що призначив лікар, і змінюйте чи припиняйте лікування тільки разом з ним: деякі ліки не можна скасовувати різко.</p>';
+const meds=()=>(D().settings?.meds)||[];
+const medDose=(m,d)=>{let v=m.dose;(m.hist||[]).forEach(h=>{if(h.d<=d)v=h.dose});return v};
+const medActive=(m,d)=>m.start<=d&&(!m.end||m.end>=d);
+function medsFor(k){const ev=addD(k,-1);return meds().filter(m=>medActive(m,ev))}
+function medDiary(n){
+  const list=medsFor(dk),mx=day(dk).mx||{};
+  if(!meds().length)return '<button class="btn ghost w" id="medopen" style="margin-bottom:12px">+ Ліки, призначені лікарем</button>';
+  return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Ліки напередодні ввечері</div><button class="btn ghost" id="medopen" style="min-height:40px;padding:8px 12px">Список</button></div>'+
+   (list.length?list.map(m=>{const r=mx[m.id]||{};return '<div style="padding-top:12px;border-top:1px solid var(--line2);margin-top:12px"><div style="font-weight:700">'+esc(m.name)+' <span class="lbl">'+esc(medDose(m,addD(dk,-1)))+(m.time?' · '+esc(m.time):'')+'</span></div><div class="chips" style="margin-top:8px" role="group" aria-label="Прийом"><button class="chip'+(r.t===1?' on':'')+'" data-mt="'+m.id+'" data-v="1">Прийнято</button><button class="chip'+(r.t===0?' on':'')+'" data-mt="'+m.id+'" data-v="0">Не прийнято</button></div><div class="lbl" style="margin:10px 0 6px">Побічні ефекти, якщо були</div><div class="chips" role="group" aria-label="Побічні ефекти">'+SE.map(x=>'<button class="chip'+((r.se||[]).includes(x[0])?' on':'')+'" data-ms="'+m.id+'" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>'}).join('')
+   :'<p class="lbl" style="margin:10px 0 0">На цю ніч активних ліків немає.</p>')+
+   '<p class="lbl" style="margin:12px 0 0">Інші ефекти можна описати в нотатці. Про будь-які небажані реакції повідомте лікарю.</p></div>';
+}
+function bMedDiary(ed,done){
+  const mo=$('#medopen');if(mo)mo.onclick=()=>openMeds();
+  const mx=()=>{if(demo)demo=null;const d=S.days[dk]=S.days[dk]||{};d.mx=d.mx||{};return d.mx};
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const m=mx(),id=b.dataset.mt;m[id]=m[id]||{};const v=+b.dataset.v;m[id].t=m[id].t===v?undefined:v;done();render()});
+  document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const m=mx(),id=b.dataset.ms;m[id]=m[id]||{};const a=m[id].se=m[id].se||[];const i=a.indexOf(b.dataset.v);i<0?a.push(b.dataset.v):a.splice(i,1);done();render()});
+}
+function openMeds(){
+  if(demo){demo=null;render()}
+  S.settings=S.settings||{name:'',goal:8,wake:'07:00'};S.settings.meds=S.settings.meds||[];
+  let editing=null,ending=null;
+  const draw=()=>{const L=S.settings.meds;
+    $('#sheet').innerHTML='<div class="sheet"><div class="p"><div class="row sp"><h1 style="font-size:26px">Ліки</h1><button class="ib" id="mx" aria-label="Закрити" style="width:44px;height:44px">×</button></div><p style="margin:8px 0 6px">Відмічайте прийом і самопочуття, щоб разом з лікарем бачити, як ліки впливають на сон.</p>'+MEDWARN+
+    '<p class="lbl" style="margin:0 0 12px"><b>Важливо:</b> снодійні, деякі антидепресанти, антигістамінні та інші препарати впливають на сон і денну сонливість. Якщо ви їх приймаєте, скажіть лікарю про програму вікна сну, перш ніж її починати.</p>'+
+    L.map(m=>'<div class="card"><div class="row sp"><div><div style="font-weight:700">'+esc(m.name)+'</div><div class="lbl">'+esc(medDose(m,TODAY))+(m.time?' · '+esc(m.time):'')+' · з '+short(m.start)+(m.end?' по '+short(m.end):'')+'</div></div></div>'+
+      (editing===m.id?'<div class="row" style="margin-top:10px"><input type="text" id="nd" maxlength="40" placeholder="Нова доза, напр. 30 мг" style="flex:2"><button class="btn" id="ndok" style="flex:1">Зберегти</button></div><p class="lbl" style="margin:6px 0 0">Зміна запишеться з сьогоднішньою датою.</p>':
+      (!m.end?'<div class="row" style="margin-top:10px"><button class="btn ghost" data-me="'+m.id+'" style="flex:1">Змінити дозу</button><button class="btn ghost" data-mend="'+m.id+'" style="flex:1">'+(ending===m.id?'Точно завершити?':'Завершити')+'</button></div>':''))+'</div>').join('')+
+    '<div class="card"><div class="h2">Додати препарат</div><div class="lbl" style="margin-bottom:6px">Назва</div><input type="text" id="mn" maxlength="60" placeholder="Як у рецепті">'+
+    '<div class="lbl" style="margin:10px 0 6px">Доза</div><input type="text" id="md" maxlength="40" placeholder="Напр. 15 мг">'+
+    '<div class="f" style="margin-top:8px"><div class="t">Час прийому</div><input type="time" id="mt" value="22:00"></div>'+
+    '<div class="f"><div class="t">Початок прийому</div><input type="date" id="ms" value="'+TODAY+'" max="'+TODAY+'" style="font:600 16px system-ui;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px"></div>'+
+    '<button class="btn w" id="madd" style="margin-top:10px">Додати</button><div class="saved" id="mmsg"></div></div></div></div>';
+    $('#mx').onclick=()=>{$('#sheet').innerHTML='';render()};
+    $('#madd').onclick=()=>{const n=$('#mn').value.trim(),d=$('#md').value.trim(),st=$('#ms').value||TODAY;if(!n){$('#mmsg').textContent='Вкажіть назву';return}
+      L.push({id:'m'+Date.now().toString(36),name:n.slice(0,60),dose:d.slice(0,40),time:$('#mt').value,start:/^\d{4}-\d{2}-\d{2}$/.test(st)?st:TODAY,hist:[]});saveSettings();draw()};
+    document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{editing=b.dataset.me;draw()});
+    const ok=$('#ndok');if(ok)ok.onclick=()=>{const v=$('#nd').value.trim();const m=L.find(x=>x.id===editing);if(v&&m){m.hist=(m.hist||[]).filter(h=>h.d!==TODAY);m.hist.push({d:TODAY,dose:v.slice(0,40)});saveSettings()}editing=null;draw()};
+    document.querySelectorAll('[data-mend]').forEach(b=>b.onclick=()=>{if(ending!==b.dataset.mend){ending=b.dataset.mend;draw();return}const m=L.find(x=>x.id===ending);if(m){m.end=TODAY;saveSettings()}ending=null;draw()});
+  };draw();
+}
+function medEvents(from,to){const E=[];meds().forEach(m=>{
+  if(m.start>=from&&m.start<=to)E.push({d:m.start,t:'Почато: '+m.name+' '+m.dose});
+  (m.hist||[]).forEach(h=>{if(h.d>=from&&h.d<=to)E.push({d:h.d,t:'Зміна дози: '+m.name+' → '+h.dose})});
+  if(m.end&&m.end>=from&&m.end<=to)E.push({d:m.end,t:'Завершено: '+m.name})});return E.sort((a,b)=>a.d<b.d?-1:1)}
+function medStats(keys){
+  return meds().filter(m=>keys.some(k=>medActive(m,addD(k,-1)))).map(m=>{let y=0,nn=0;const se={};
+    keys.forEach(k=>{const r=(D().days[k]?.mx||{})[m.id];if(!r)return;if(r.t===1)y++;if(r.t===0)nn++;(r.se||[]).forEach(x=>se[x]=(se[x]||0)+1)});
+    return{m,y,nn,se}});
+}
+function medsCard(keys){
+  const ms=medStats(keys);if(!ms.length)return '';
+  return '<div class="card"><div class="h2">Ліки за цей період</div>'+ms.map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line2)"><div style="font-weight:700">'+esc(x.m.name)+' <span class="lbl">'+esc(medDose(x.m,TODAY))+'</span></div><div class="lbl">Прийнято '+x.y+(x.nn?' · пропущено '+x.nn:'')+' з відмічених ночей'+(Object.keys(x.se).length?' · побічні: '+SE.filter(s=>x.se[s[0]]).map(s=>s[1].toLowerCase()+' ('+x.se[s[0]]+')').join(', '):'')+'</div></div>').join('')+
+   medEvents(keys[0],keys[keys.length-1]).map(e=>'<div class="lbl" style="margin-top:6px">'+short(e.d)+' — '+esc(e.t)+'</div>').join('')+'</div>';
+}
+
 /* ---------- Щоденник ---------- */
 const QW=['Дуже погано','Погано','Так собі','Добре','Чудово'];
 function stp(id,v,unit){return '<div class="st"><button data-s="'+id+'" data-d="-1" aria-label="менше">−</button><span id="v-'+id+'">'+v+(unit?' '+unit:'')+'</span><button data-s="'+id+'" data-d="1" aria-label="більше">+</button></div>'}
@@ -417,6 +478,7 @@ function vDiary(){
   '<div class="f"><div class="t">Коли встали з ліжка</div><input type="time" id="up" value="'+esc(n.up)+'"></div>'+
   '<div style="padding-top:10px"><div class="lbl" style="margin-bottom:8px">Якість сну</div><div class="chips">'+QW.map((w,i)=>'<button class="chip'+(n.q===i+1?' on':'')+'" data-q="'+(i+1)+'">'+w+'</button>').join('')+'</div></div></div>'+
   '<div class="card"><div class="h2">Як почуваєтесь зараз?</div><div class="lbl" style="margin-bottom:8px">Енергія</div><div class="chips" role="group" aria-label="Енергія">'+EN.map((w,i)=>'<button class="chip'+(n.en===i+1?' on':'')+'" data-rt="en" data-v="'+(i+1)+'">'+w+'</button>').join('')+'</div><div class="lbl" style="margin:12px 0 8px">Настрій</div><div class="chips" role="group" aria-label="Настрій">'+MD.map((w,i)=>'<button class="chip'+(n.md===i+1?' on':'')+'" data-rt="md" data-v="'+(i+1)+'">'+w+'</button>').join('')+'</div><p class="lbl" style="margin:10px 0 0">Згодом Тиша покаже, як сон насправді впливає на ваш день.</p></div>'+
+  medDiary(n)+
   '<div class="card"><div class="h2">Що було напередодні</div><div class="chips">'+
   [['caf','Кава після 14:00'],['alc','Алкоголь'],['sport','Спорт увечері'],['stress','Стресовий день']].map(x=>'<button class="chip'+(n[x[0]]?' on':'')+'" data-b="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
   '<div class="f" style="margin-top:8px"><div class="t">Денний сон</div>'+stp('nap',n.nap,'хв')+'</div>'+
@@ -437,6 +499,7 @@ function bDiary(){
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const n=ed();n[b.dataset.rt]=+b.dataset.v;done();render()});
   document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const n=ed();n[b.dataset.b]=!n[b.dataset.b];done();render()});
   $('#note').oninput=e=>{ed().note=e.target.value.slice(0,1000);done()};
+  bMedDiary(ed,done);
 }
 
 /* ---------- Програма КПТ-Б ---------- */
@@ -499,7 +562,7 @@ function vProg(){
     else main='<div class="card"><div class="h2">Перевірка безпеки</div><p class="lbl" style="margin:0 0 6px">Відмітьте все, що стосується вас. Якщо нічого, просто натисніть кнопку.</p>'+RISKS.map((r,i)=>'<div class="chk" data-rk="'+i+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>'+r+'</div>').join('')+'<button class="btn w" id="screen" style="margin-top:10px">Готово</button></div>';
   }else{
     const bed=tHM(mins(p.wake)-p.rec);
-    main='<div class="card"><div class="h2">Ваше вікно сну</div><p style="margin:0 0 10px">За тиждень ви спали в середньому <b>'+hm(p.s7.tst)+'</b> при '+hm(p.s7.tib)+' у ліжку. Пропонуємо вікно <b>'+hm(p.rec)+'</b>:</p><div class="big" style="color:var(--sleep);margin-bottom:10px">'+bed+' – '+esc(p.wake)+'</div><p class="lbl" style="margin:0 0 10px">Час підйому з налаштувань, його можна змінити там.</p><button class="btn w" id="startwin">Почати вікно сну</button></div>';
+    main='<div class="card"><div class="h2">Ваше вікно сну</div><p style="margin:0 0 10px">За тиждень ви спали в середньому <b>'+hm(p.s7.tst)+'</b> при '+hm(p.s7.tib)+' у ліжку. Пропонуємо вікно <b>'+hm(p.rec)+'</b>:</p><div class="big" style="color:var(--sleep);margin-bottom:10px">'+bed+' – '+esc(p.wake)+'</div><p class="lbl" style="margin:0 0 10px">Час підйому з налаштувань, його можна змінити там.</p>'+(meds().some(m=>!m.end)?'<p style="margin:0 0 10px"><b>Ви приймаєте ліки.</b> Перш ніж почати вікно сну, обговоріть це з лікарем: снодійні й деякі антидепресанти посилюють денну сонливість.</p>':'')+'<button class="btn w" id="startwin">Почати вікно сну</button></div>';
   }
   return seg+main+'<button class="btn ghost w" id="scgo2" style="margin-bottom:12px">Індекс тяжкості безсоння'+(scList().length?' · останній '+scList().slice(-1)[0].v+' з 28':'')+'</button><div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря. У кризі: 103 / 112, Lifeline Ukraine 7333.</p><p class="lbl" style="text-align:center;margin:4px 8px 12px">Помилки чи пропозиції: '+MAIL+'</p>';
 }
@@ -559,23 +622,26 @@ function vReport(){
   '<div class="grid3" style="margin-top:12px"><div class="pill"><span class="lbl">Ефективність</span><b>'+s.se+'%</b></div><div class="pill"><span class="lbl">Засинання</span><b>'+s.lat+' хв</b></div><div class="pill"><span class="lbl">Пробуджень</span><b>'+s.wakes.toFixed(1).replace('.',',')+'</b></div></div></div>'+
   '<div class="card"><div class="h2">Ночі</div><div class="tax"><span></span><div><span>20:00</span><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span></div><span></span></div>'+rows+
   '<div class="leg"><span><i style="background:var(--sleep2)"></i>у ліжку</span><span><i style="background:var(--sleep)"></i>сон</span><span>ефективність ≥ 85% вважають добрим рівнем</span></div></div>'+
+  medsCard(keys)+
   weeklyCard()+
   '<div class="card"><div class="h2">Для лікаря чи психолога</div><pre class="rep" id="rep">'+esc(repText(s))+'</pre><button class="btn w" id="copy">Скопіювати текст</button></div>';
 }
 function weeklyCard(){
   const W=[];for(let w=7;w>=0;w--){const end=addD(TODAY,-7*w),st=stats(range(end,7));W.push({end,st})}
   const fi=W.findIndex(x=>x.st);if(fi<0)return '';W.splice(0,fi);if(W.filter(x=>x.st).length<2)return '';
-  const rows=W.map(x=>'<div class="tl tlw"><span class="lbl">'+short(addD(x.end,-6))+'</span><div class="tr" style="height:20px"><div class="tst" style="left:0;top:4px;bottom:4px;width:'+(x.st?x.st.se:0)+'%"></div><div style="position:absolute;left:85%;top:-3px;bottom:-3px;border-left:1.5px dashed var(--mute)"></div></div><span class="v">'+(x.st?x.st.se+'%':'—')+'</span></div>').join('');
+  const rows=W.map(x=>medEvents(addD(x.end,-6),x.end).map(e=>'<div class="lbl" style="margin:6px 0 2px;color:var(--acc)">'+short(e.d)+' · '+esc(e.t)+'</div>').join('')+'<div class="tl tlw"><span class="lbl">'+short(addD(x.end,-6))+'</span><div class="tr" style="height:20px"><div class="tst" style="left:0;top:4px;bottom:4px;width:'+(x.st?x.st.se:0)+'%"></div><div style="position:absolute;left:85%;top:-3px;bottom:-3px;border-left:1.5px dashed var(--mute)"></div></div><span class="v">'+(x.st?x.st.se+'%':'—')+'</span></div>').join('');
   const sc=scList();
   return '<div class="card"><div class="h2">Прогрес по тижнях</div><p class="lbl" style="margin:0 0 8px">Ефективність сну: яку частку часу в ліжку ви спите. Пунктир — 85%.</p>'+rows+
    (sc.length?'<div class="h2" style="margin-top:16px">Індекс тяжкості безсоння</div>'+sc.map(x=>'<div class="tl tlw"><span class="lbl">'+short(x.k)+'</span><div class="tr" style="height:20px"><div class="tib" style="left:0;width:'+(x.v/28*100)+'%;background:var(--acc);opacity:.75"></div></div><span class="v">'+x.v+' з 28</span></div>').join('')+'<p class="lbl" style="margin:6px 0 0">Менше — краще.</p>':'')+'</div>';
 }
 function repText(s){
+  const ms=medStats(range(TODAY,per)),me=medEvents(range(TODAY,per)[0],TODAY);
   const caf=s.ns.filter(n=>n.caf).length,alc=s.ns.filter(n=>n.alc).length,nap=s.ns.filter(n=>n.nap>0).length;
   return 'Щоденник сну, останні '+per+' ночей (записано '+s.n+')\n'+
   'Середній сон: '+hm(s.tst)+'\nЧас у ліжку: '+hm(s.tib)+'\nЕфективність сну: '+s.se+'%\n'+
   'Засинання: '+s.lat+' хв у середньому\nПробуджень за ніч: '+s.wakes.toFixed(1).replace('.',',')+'\n'+
   'Розкид часу підйому: '+hm(s.upVar)+'\n'+(s.q?'Якість (1–5): '+s.q.toFixed(1).replace('.',',')+'\n':'')+
+  (ms.length?'Ліки (вносить користувач):\n'+ms.map(x=>'• '+x.m.name+' '+medDose(x.m,TODAY)+(x.m.time?' о '+x.m.time:'')+', прийнято '+x.y+(x.nn?', пропущено '+x.nn:'')+(Object.keys(x.se).length?'; побічні: '+SE.filter(z=>x.se[z[0]]).map(z=>z[1].toLowerCase()+' '+x.se[z[0]]).join(', '):'')).join('\n')+'\n':'')+(me.length?me.map(e=>short(e.d)+' — '+e.t).join('\n')+'\n':'')+
   'Кава після 14:00: '+caf+' дн. · алкоголь: '+alc+' дн. · денний сон: '+nap+' дн.'+(()=>{const l=scList();return l.length?'\nІндекс тяжкості безсоння ISI (0–28, неофіційний переклад): '+l.map(x=>short(x.k)+' — '+x.v).join(', '):''})()+(()=>{const e=s.ns.filter(n=>n.en);return e.length?'\nЕнергія вдень (1–5): '+(e.reduce((x,n)=>x+n.en,0)/e.length).toFixed(1).replace('.',','):''})();
 }
 function bReport(){
@@ -597,7 +663,8 @@ const TERMS=()=>'<h1 style="font-size:24px;margin-bottom:10px">Умови вик
 '<p><b>5. Відповідальність.</b> Ви користуєтесь застосунком добровільно, на власний розсуд і під власну відповідальність. Застосунок надається «як є», без будь‑яких гарантій щодо результату, точності чи безперервної роботи. У межах, дозволених законом, авторка не несе відповідальності за будь‑які наслідки рішень, ухвалених на підставі матеріалів застосунку, та за втрату записів.</p>'+
 '<p><b>6. Матеріали.</b> Уроки мають загальний освітній характер і не враховують ваших індивідуальних обставин.</p>'+
 '<p><b>7. Матеріали третіх осіб.</b> Застосунок містить неофіційний український переклад опитувальника «Індекс тяжкості безсоння» (Insomnia Severity Index, ISI). © Charles M. Morin, 1993–2006; Bastien, Vallières, Morin, Sleep Medicine, 2001. Переклад не валідований, використовується безкоштовно й некомерційно лише для самооцінки та не є засобом діагностики. Усі права на опитувальник належать правовласникам. Якщо ви правовласник і заперечуєте проти такого використання, напишіть за контактом нижче, і матеріал буде прибрано найближчим часом.</p>'+
-'<p><b>8. Некомерційність.</b> Застосунок безкоштовний, не містить реклами, платних функцій і не збирає дані користувачів.</p>'+
+'<p><b>8. Журнал ліків.</b> Журнал лише фіксує те, що ви самі вносите. Застосунок не містить бази препаратів, не радить ліків, доз чи схем, не перевіряє взаємодії і не нагадує змінювати лікування. Будь‑які рішення щодо ліків ухвалюйте тільки з лікарем. Про небажані реакції повідомляйте лікарю.</p>'+
+'<p><b>8а. Некомерційність.</b> Застосунок безкоштовний, не містить реклами, платних функцій і не збирає дані користувачів.</p>'+
 '<p><b>9. Зміни.</b> Умови можуть оновлюватись. Про суттєві зміни застосунок попросить вашої згоди повторно.</p>'+
 '<p><b>10. Звʼязок.</b> Проблеми, помилки чи пропозиції: '+MAIL+'. Будь ласка, не надсилайте в листах медичні подробиці, якими не хочете ділитися.</p><p class="lbl">Редакція від 4 грудня 2026 року.</p>';
 const PRIV=()=>'<h1 style="font-size:24px;margin-bottom:10px">Конфіденційність</h1>'+
@@ -605,6 +672,7 @@ const PRIV=()=>'<h1 style="font-size:24px;margin-bottom:10px">Конфіденц
 '<p><b>Де зберігаються записи.</b> Щоденник, налаштування й нотатки зберігаються '+where()+'. Вони не надсилаються на жоден сервер авторки.</p>'+
 '<p><b>Хостинг.</b> Сторінку застосунку розміщено на GitHub Pages (GitHub, Inc.). Як і будь‑який хостинг, GitHub може технічно фіксувати IP‑адресу та дані браузера під час завантаження сторінки, згідно з <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">політикою конфіденційності GitHub</a>. Ваші записи до GitHub не потрапляють.</p>'+
 '<p><b>Ваш контроль.</b> Ви можете будь‑коли стерти всі записи в налаштуваннях або очистивши дані браузера. Файл резервної копії зберігається там, куди ви його зберегли; бережіть його так само, як медичні документи. Якщо ви показуєте звіт лікарю, ви робите це самостійно.</p>'+
+'<p><b>Ліки та здоровʼя.</b> Записи про ліки — чутливі дані про здоровʼя. Вони зберігаються так само, як решта записів, і потрапляють у файл резервної копії та звіт, лише коли ви самі їх зберігаєте чи копіюєте.</p>'+
 '<p><b>Діти.</b> Застосунок не призначений для осіб до 18 років.</p>'+
 '<p class="lbl">Звʼязок з авторкою: '+MAIL+'. Редакція від 3 грудня 2026 року.</p>';
 function openDoc(html,back){$('#sheet').innerHTML='<div class="sheet"><div class="p doc">'+html+'<button class="btn w" id="dback" style="margin-top:8px">Назад</button></div></div>';$('#dback').onclick=back}

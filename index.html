@@ -124,6 +124,28 @@ nav svg{width:24px;height:24px}
 .doc p{margin:0 0 12px;font-size:15px}
 .doc a{color:var(--acc)}
 .btn[disabled]{cursor:not-allowed}
+
+#print{display:none}
+@media print{
+@page{size:A4;margin:12mm}
+html,html[data-mode]{color-scheme:light!important;background:#fff!important}
+html,body{background:#fff!important;color:#111!important}
+body>*:not(#print){display:none!important}
+#print{display:block!important;font:11pt/1.4 -apple-system,system-ui,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#print h1{font-size:18pt;margin:0 0 2px;letter-spacing:-.01em}
+#print h2{font-size:12pt;margin:14px 0 6px;border-bottom:1px solid #999;padding-bottom:2px}
+#print .m{color:#555;font-size:9.5pt}
+#print table{width:100%;border-collapse:collapse;font-size:9pt;font-variant-numeric:tabular-nums}
+#print th,#print td{border:1px solid #bbb;padding:3px 4px;text-align:left;vertical-align:top}
+#print th{background:#eee}
+#print .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;font-size:10pt}
+#print .kv b{display:block;font-size:13pt}
+#print .tlp{display:grid;grid-template-columns:42px 1fr 40px;gap:6px;align-items:center;font-size:8.5pt;margin:2px 0}
+#print .tlp .tr{position:relative;height:9px;background:#f1f1f1;border:1px solid #ddd}
+#print .tlp .a{position:absolute;top:0;bottom:0;background:#d9d6ea}
+#print .tlp .b{position:absolute;top:1px;bottom:1px;background:#4a4478}
+#print tr,#print .tlp{break-inside:avoid}
 @media(prefers-reduced-motion:reduce){.orb{transition:none!important}.btn:active{transform:none}}
 .seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .nightcard{border-color:var(--acc)}
@@ -624,7 +646,7 @@ function vReport(){
   '<div class="leg"><span><i style="background:var(--sleep2)"></i>у ліжку</span><span><i style="background:var(--sleep)"></i>сон</span><span>ефективність ≥ 85% вважають добрим рівнем</span></div></div>'+
   medsCard(keys)+
   weeklyCard()+
-  '<div class="card"><div class="h2">Для лікаря чи психолога</div><pre class="rep" id="rep">'+esc(repText(s))+'</pre><button class="btn w" id="copy">Скопіювати текст</button></div>';
+  '<div class="card"><div class="h2">Для лікаря чи психолога</div><pre class="rep" id="rep">'+esc(repText(s))+'</pre><div class="row"><button class="btn" id="pdf" style="flex:1">Друк або PDF</button><button class="btn ghost" id="copy" style="flex:1">Скопіювати</button></div><p class="lbl" style="margin:8px 0 0">На телефоні у вікні друку виберіть «Зберегти як PDF» або «Поділитися», щоб надіслати лікарю.</p><div class="saved" id="pmsg"></div></div>';
 }
 function weeklyCard(){
   const W=[];for(let w=7;w>=0;w--){const end=addD(TODAY,-7*w),st=stats(range(end,7));W.push({end,st})}
@@ -644,7 +666,39 @@ function repText(s){
   (ms.length?'Ліки (вносить користувач):\n'+ms.map(x=>'• '+x.m.name+' '+medDose(x.m,TODAY)+(x.m.time?' о '+x.m.time:'')+', прийнято '+x.y+(x.nn?', пропущено '+x.nn:'')+(Object.keys(x.se).length?'; побічні: '+SE.filter(z=>x.se[z[0]]).map(z=>z[1].toLowerCase()+' '+x.se[z[0]]).join(', '):'')).join('\n')+'\n':'')+(me.length?me.map(e=>short(e.d)+' — '+e.t).join('\n')+'\n':'')+
   'Кава після 14:00: '+caf+' дн. · алкоголь: '+alc+' дн. · денний сон: '+nap+' дн.'+(()=>{const l=scList();return l.length?'\nІндекс тяжкості безсоння ISI (0–28, неофіційний переклад): '+l.map(x=>short(x.k)+' — '+x.v).join(', '):''})()+(()=>{const e=s.ns.filter(n=>n.en);return e.length?'\nЕнергія вдень (1–5): '+(e.reduce((x,n)=>x+n.en,0)/e.length).toFixed(1).replace('.',','):''})();
 }
+
+function printHTML(){
+  const keys=range(TODAY,per),s=stats(keys)||{},st=D().settings||{},c=cbt();
+  const f1=x=>x==null?'—':x.toFixed(1).replace('.',',');
+  const ns=keys.map(k=>({k,n:night(k)})).filter(x=>x.n);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const waso=avg(ns.map(x=>x.n.waso||0)),en=avg(ns.filter(x=>x.n.en).map(x=>x.n.en));
+  const A=20*60,W=16*60,pos=t=>((mins(t)-A+1440)%1440)/W*100;
+  const tl=keys.map(k=>{const n=night(k);if(!n)return '<div class="tlp"><span>'+short(k)+'</span><div class="tr"></div><span>—</span></div>';const cc=calc(n),b=pos(n.bed),u=Math.min(100,b+cc.tib/W*100),a=pos(n.try||n.bed)+(n.lat||0)/W*100,w=Math.min(u,pos(n.wake||n.up));
+    return '<div class="tlp"><span>'+short(k)+'</span><div class="tr"><div class="a" style="left:'+b+'%;width:'+(u-b)+'%"></div><div class="b" style="left:'+a+'%;width:'+Math.max(0,w-a)+'%"></div></div><span>'+hmS(cc.tst)+'</span></div>'}).join('');
+  const ms=medStats(keys),me=medEvents(keys[0],TODAY),sc=scList();
+  const rows=ns.map(({k,n})=>{const cc=calc(n),mx=D().days[k]?.mx||{};const mt=medsFor(k).map(m=>{const r=mx[m.id];return r&&r.t===1?'так':r&&r.t===0?'ні':'—'}).join('/');
+    return '<tr><td>'+short(k)+'</td><td>'+esc(n.bed)+'</td><td>'+esc(n.try||'')+'</td><td>'+(n.lat||0)+'</td><td>'+(n.wakes||0)+'</td><td>'+(n.waso||0)+'</td><td>'+esc(n.wake||'')+'</td><td>'+esc(n.up)+'</td><td>'+hmS(cc.tst)+'</td><td>'+cc.se+'%</td><td>'+(n.q||'—')+'</td><td>'+(n.en||'—')+'</td><td>'+[n.caf?'кава':'',n.alc?'алк.':'',n.nap?'сон '+n.nap+'хв':''].filter(Boolean).join(', ')+'</td>'+(meds().length?'<td>'+(mt||'—')+'</td>':'')+'<td>'+esc(n.note||'')+'</td></tr>'}).join('');
+  return '<h1>Щоденник сну: звіт для лікаря</h1><div class="m">'+(st.name?esc(st.name)+' · ':'')+'період '+nice(keys[0])+' – '+nice(TODAY)+' ('+per+' ночей, записано '+(s.n||0)+') · сформовано '+nice(TODAY)+' у застосунку «Тиша»</div>'+
+  '<h2>Підсумок</h2><div class="kv"><div>Сон у середньому<b>'+(s.n?hm(s.tst):'—')+'</b></div><div>Час у ліжку<b>'+(s.n?hm(s.tib):'—')+'</b></div><div>Ефективність сну<b>'+(s.n?s.se+'%':'—')+'</b></div><div>Засинання (SOL)<b>'+(s.n?s.lat+' хв':'—')+'</b></div><div>Пробуджень за ніч<b>'+(s.n?f1(s.wakes):'—')+'</b></div><div>Без сну вночі (WASO)<b>'+(waso!=null?Math.round(waso)+' хв':'—')+'</b></div><div>Розкид часу підйому<b>'+(s.n?hm(s.upVar):'—')+'</b></div><div>Якість сну, 1–5<b>'+f1(s.q)+'</b></div><div>Енергія вдень, 1–5<b>'+f1(en)+'</b></div></div>'+
+  (c.win?'<h2>Програма КПТ‑Б</h2><div>Вікно сну: '+tHM(mins(c.win.wake)-c.win.len)+' – '+esc(c.win.wake)+' ('+hm(c.win.len)+'), розпочато '+nice(c.win.start)+', остання корекція '+nice(c.win.last)+'.</div>':'')+
+  '<h2>Ночі</h2><div class="tlp m"><span></span><div style="display:flex;justify-content:space-between"><span>20:00</span><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span></div><span></span></div>'+tl+'<div class="m" style="margin-top:4px">Світле — час у ліжку, темне — сон.</div>'+
+  (sc.length?'<h2>Індекс тяжкості безсоння (ISI, 0–28)</h2><div>'+sc.map(x=>short(x.k)+': <b>'+x.v+'</b> ('+scBand(x.v)+')').join(' · ')+'</div>':'')+
+  (ms.length||me.length?'<h2>Ліки (вносить користувач)</h2><table><tr><th>Препарат</th><th>Доза</th><th>Час</th><th>Прийнято / пропущено</th><th>Побічні ефекти</th></tr>'+ms.map(x=>'<tr><td>'+esc(x.m.name)+'</td><td>'+esc(medDose(x.m,TODAY))+'</td><td>'+esc(x.m.time||'')+'</td><td>'+x.y+' / '+x.nn+'</td><td>'+(SE.filter(z=>x.se[z[0]]).map(z=>z[1].toLowerCase()+' ('+x.se[z[0]]+')').join(', ')||'—')+'</td></tr>').join('')+'</table>'+(me.length?'<div class="m" style="margin-top:4px">'+me.map(e=>short(e.d)+' — '+esc(e.t)).join('; ')+'</div>':''):'')+
+  (rows?'<h2>Щоденник по ночах</h2><table><tr><th>Ніч на</th><th>Ліг</th><th>Світло</th><th>Засин., хв</th><th>Пробудж.</th><th>Без сну, хв</th><th>Прокинувся</th><th>Встав</th><th>Сон</th><th>Ефект.</th><th>Якість</th><th>Енергія</th><th>Фактори</th>'+(meds().length?'<th>Ліки</th>':'')+'<th>Нотатка</th></tr>'+rows+'</table>':'')+
+  '<p class="m" style="margin-top:14px">Дані внесені користувачем самостійно і не є медичним висновком. Застосунок «Тиша» — інструмент самодопомоги за принципами КПТ‑Б, не медичний виріб. ISI: © C.M. Morin, 1993–2006; Bastien, Vallières, Morin, Sleep Medicine 2001; неофіційний український переклад. Звʼязок: sasha.pnmr@gmail.com.</p>';
+}
+async function doPrint(){
+  const html=printHTML();
+  let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}el.innerHTML=html;
+  if(isSite()){try{window.print();return}catch(e){}}
+  const doc='<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звіт про сон '+TODAY+'</title><style>body{max-width:800px;margin:16px auto;padding:0 12px}'+[...document.querySelectorAll('style')].map(x=>x.textContent).join('').match(/#print[^{]*\{[^}]*\}/g).join('')+'</style></head><body><div id="print" style="display:block">'+html+'</div><script>print()<\/script></body></html>';
+  const name='tysha-zvit-'+TODAY+'.html';
+  try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data:doc});$('#pmsg').textContent='Файл звіту збережено: відкрийте його і роздрукуйте';return}}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#pmsg').textContent='Файл звіту збережено'}catch(e){$('#pmsg').textContent='Не вдалося підготувати звіт'}
+}
 function bReport(){
+  const pb=$('#pdf');if(pb)pb.onclick=doPrint;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{per=+b.dataset.p;render()});
   const c=$('#copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText($('#rep').textContent);c.textContent='Скопійовано'}catch(e){const r=document.createRange();r.selectNodeContents($('#rep'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);c.textContent='Виділено, скопіюйте вручну'}};
 }

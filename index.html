@@ -313,13 +313,13 @@ function vToday(){
 }
 function nightHelp(){
   const h=new Date().getHours();if(!(h>=23||h<5))return '';
-  return '<div class="card nightcard"><div class="h2">Не спиться?</div><p style="margin:0 0 12px">Не дивіться на годинник і не рахуйте години. Якщо лежите без сну близько 20 хвилин, встаньте, посидьте в тьмяному теплому світлі й поверніться, коли з’явиться сонливість. Записати ніч можна зранку.</p><div class="row"><button class="btn" data-calm="1" style="flex:1">Дихання</button><button class="btn ghost" data-calm="2" style="flex:1">Кошик думок</button></div></div>';
+  return '<div class="card nightcard"><div class="h2">Не спиться?</div><p style="margin:0 0 12px">Не дивіться на годинник і не рахуйте години. Якщо лежите без сну близько 20 хвилин, встаньте, посидьте в тьмяному теплому світлі й поверніться, коли з’явиться сонливість. Записати ніч можна зранку.</p><div class="row"><button class="btn" data-calm="1" style="flex:1">Дихання</button><button class="btn ghost" data-calm="2" style="flex:1">Кошик думок</button></div><button class="btn ghost w" id="nhelp" style="margin-top:8px">Де шукати допомогу</button></div>';
 }
 function vRitual(){const r=day(TODAY).r||{},done=RIT.filter(x=>r[x[0]]).length;
   return '<div class="card"><div class="row sp"><div class="h2" style="margin:0">Вечірній ритуал</div><div class="lbl">'+done+' з '+RIT.length+'</div></div>'+RIT.map(x=>'<div class="chk'+(r[x[0]]?' on':'')+'" data-r="'+x[0]+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>'+x[1]+'</div>').join('')+'</div>'}
 function bRitual(){document.querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>{if(demo){demo=null}const d=S.days[TODAY]=S.days[TODAY]||{};d.r=d.r||{};d.r[el.dataset.r]=!d.r[el.dataset.r];saveDay(TODAY);render()})}
 function bGo(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dk=TODAY;go(b.dataset.go)})}
-function bToday(){bProtect();const sg=$('#scgo');if(sg)sg.onclick=openSC;document.querySelectorAll('[data-calm]').forEach(b=>b.onclick=()=>{pseg='calm';go('prog')});bGo();bRitual();const sd=$('#showdemo');if(sd)sd.onclick=()=>{demo=makeDemo();render()};
+function bToday(){const nh=$('#nhelp');if(nh)nh.onclick=()=>openDoc(HELPDOC(),()=>{$('#sheet').innerHTML=''});bProtect();const sg=$('#scgo');if(sg)sg.onclick=openSC;document.querySelectorAll('[data-calm]').forEach(b=>b.onclick=()=>{pseg='calm';go('prog')});bGo();bRitual();const sd=$('#showdemo');if(sd)sd.onclick=()=>{demo=makeDemo();render()};
   document.querySelectorAll('.bars i').forEach(b=>b.onclick=()=>{dk=b.dataset.k;tab='diary';render()})}
 
 
@@ -585,13 +585,13 @@ function vProg(){
   }else if(!p.ready){
     main='<div class="card"><div class="h2">Тиждень 1 · спостереження</div><p style="margin:0">Поки нічого не змінюйте, просто щоранку заповнюйте щоденник. Записано '+p.n7+' з 7 ночей за останній тиждень. А тим часом почитайте перші уроки.</p></div>';
   }else if(!p.c.screen||p.risk){
-    if(p.risk){main='<div class="card"><div class="h2">Вікно сну краще почати з лікарем</div><p style="margin:0 0 10px">Ви відмітили обставини, за яких обмеження сну потребує супроводу фахівця. Щоденник, уроки і практики працюють як звичайно, і звіт допоможе на консультації.</p>'+(p.c.screen.risks.includes(8)?'<p style="margin:0 0 10px"><b>Якщо зараз важко, ви не самі.</b> Лінія психологічної підтримки Національної психологічної асоціації: 0 800 100 102 (безкоштовно, щодня з 10:00 до 20:00). Якщо є загроза життю — 112 або 103.</p>':'')+'<button class="btn ghost w" id="rescreen">Пройти питання ще раз</button></div>'}
+    if(p.risk){main='<div class="card"><div class="h2">Вікно сну краще почати з лікарем</div><p style="margin:0 0 10px">Ви відмітили обставини, за яких обмеження сну потребує супроводу фахівця. Щоденник, уроки і практики працюють як звичайно, і звіт допоможе на консультації.</p>'+(p.c.screen.risks.includes(8)?'<p style="margin:0 0 10px"><b>Якщо зараз важко, ви не самі.</b> Лінія психологічної підтримки Національної психологічної асоціації: 0 800 100 102 (безкоштовно, щодня з 9:00 до 5:00 ранку). Якщо є загроза життю — 112 або 103.</p>':'')+'<button class="btn ghost w" id="rescreen">Пройти питання ще раз</button></div>'}
     else main='<div class="card"><div class="h2">Перевірка безпеки</div><p class="lbl" style="margin:0 0 6px">Відмітьте все, що стосується вас. Якщо нічого, просто натисніть кнопку.</p>'+RISKS.map((r,i)=>'<div class="chk" data-rk="'+i+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>'+r+'</div>').join('')+'<button class="btn w" id="screen" style="margin-top:10px">Готово</button></div>';
   }else{
     const bed=tHM(mins(p.wake)-p.rec);
     main='<div class="card"><div class="h2">Ваше вікно сну</div><p style="margin:0 0 10px">За тиждень ви спали в середньому <b>'+hm(p.s7.tst)+'</b> при '+hm(p.s7.tib)+' у ліжку. Пропонуємо вікно <b>'+hm(p.rec)+'</b>:</p><div class="big" style="color:var(--sleep);margin-bottom:10px">'+bed+' – '+esc(p.wake)+'</div><p class="lbl" style="margin:0 0 10px">Час підйому з налаштувань, його можна змінити там.</p>'+(meds().some(m=>!m.end)?'<p style="margin:0 0 10px"><b>Ви приймаєте ліки.</b> Перш ніж почати вікно сну, обговоріть це з лікарем: снодійні й деякі антидепресанти посилюють денну сонливість.</p>':'')+'<button class="btn w" id="startwin">Почати вікно сну</button></div>';
   }
-  return seg+main+'<button class="btn ghost w" id="scgo2" style="margin-bottom:12px">Індекс тяжкості безсоння'+(scList().length?' · останній '+scList().slice(-1)[0].v+' з 28':'')+'</button><div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря. У кризі: 112 / 103, психологічна підтримка 0 800 100 102 (щодня 10:00–20:00).</p><p class="lbl" style="text-align:center;margin:4px 8px 12px">Помилки чи пропозиції: '+MAIL+'</p>';
+  return seg+main+'<button class="btn ghost w" id="scgo2" style="margin-bottom:12px">Індекс тяжкості безсоння'+(scList().length?' · останній '+scList().slice(-1)[0].v+' з 28':'')+'</button><div class="card"><div class="h2">Етапи</div>'+stages.map((s,i)=>'<div class="chk'+(s[2]?' on':'')+'" style="cursor:default"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-weight:600">'+s[0]+'</div><div class="lbl">'+s[1]+'</div></div></div>').join('')+'</div><button class="btn ghost w" id="phelp" style="margin-bottom:10px">Де шукати допомогу</button><p class="lbl" style="text-align:center;margin:4px 8px">Програма для самодопомоги й не замінює лікаря. У кризі: 112 / 103, психологічна підтримка 0 800 100 102 (щодня 9:00–5:00).</p><p class="lbl" style="text-align:center;margin:4px 8px 12px">Помилки чи пропозиції: '+MAIL+'</p>';
 }
 function bProg(){
   bGo();
@@ -603,6 +603,7 @@ function bProg(){
   document.querySelectorAll('[data-rk]').forEach(el=>el.onclick=()=>{const i=+el.dataset.rk;sel.has(i)?sel.delete(i):sel.add(i);el.classList.toggle('on')});
   document.querySelectorAll('[data-dz]').forEach(el=>el.onclick=()=>el.classList.toggle('on'));
   const q=id=>document.getElementById(id);
+  if(q('phelp'))q('phelp').onclick=()=>openDoc(HELPDOC(),()=>{$('#sheet').innerHTML=''});
   if(q('scgo2'))q('scgo2').onclick=openSC;
   if(q('screen'))q('screen').onclick=()=>setCbt(c=>{c.screen={risks:[...sel],date:TODAY}});
   if(q('rescreen'))q('rescreen').onclick=()=>setCbt(c=>{delete c.screen});
@@ -722,7 +723,7 @@ const TERMS=()=>'<h1 style="font-size:24px;margin-bottom:10px">Умови вик
 '<p><b>1. Що таке «Тиша».</b> Безкоштовний інформаційний застосунок для самодопомоги, що спирається на загальнодоступні принципи когнітивно‑поведінкової терапії безсоння (КПТ‑Б). Застосунок не є медичним виробом, не встановлює діагнозів, не призначає і не проводить лікування, не замінює консультацію лікаря, психотерапевта чи іншого фахівця.</p>'+
 '<p><b>2. Для кого.</b> Лише для повнолітніх (18+). Без погодження з лікарем не застосовуйте вікно сну (обмеження часу в ліжку), якщо у вас є або підозрюється: апное сну чи гучне хропіння із зупинками дихання, епілепсія, біполярний розлад, психоз, тяжка депресія, вагітність, підвищений ризик падінь, сильна денна сонливість, змінна чи нічна робота, або якщо ви щодня керуєте транспортом чи небезпечними механізмами.</p>'+
 '<p><b>3. Можливі ефекти.</b> У перші тижні обмеження сну можлива денна сонливість, зниження концентрації, дратівливість. Не керуйте транспортом і не виконуйте небезпечну роботу, якщо відчуваєте сонливість. Якщо стан погіршується, припиніть програму і зверніться до лікаря.</p>'+
-'<p><b>4. Коли потрібна негайна допомога.</b> Якщо вам загрожує небезпека або є думки про самогубство чи самоушкодження, телефонуйте 103 або 112. Безкоштовна лінія психологічної підтримки Національної психологічної асоціації: 0 800 100 102 (щодня з 10:00 до 20:00). Номери сторонніх служб можуть змінюватися; якщо лінія не відповідає або є загроза життю, телефонуйте 112 чи 103. Застосунок не відстежує ваш стан і не може викликати допомогу.</p>'+
+'<p><b>4. Коли потрібна негайна допомога.</b> Якщо вам загрожує небезпека або є думки про самогубство чи самоушкодження, телефонуйте 103 або 112. Безкоштовна лінія психологічної підтримки Національної психологічної асоціації: 0 800 100 102 (щодня з 9:00 до 5:00 ранку). Інші лінії та онлайн-сервіси — у розділі «Де шукати допомогу» в налаштуваннях. Номери сторонніх служб можуть змінюватися; якщо лінія не відповідає або є загроза життю, телефонуйте 112 чи 103. Застосунок не відстежує ваш стан і не може викликати допомогу.</p>'+
 '<p><b>5. Відповідальність.</b> Ви користуєтесь застосунком добровільно, на власний розсуд і під власну відповідальність. Застосунок надається «як є», без будь‑яких гарантій щодо результату, точності чи безперервної роботи. У межах, дозволених законом, авторка не несе відповідальності за будь‑які наслідки рішень, ухвалених на підставі матеріалів застосунку, та за втрату записів.</p>'+
 '<p><b>6. Матеріали.</b> Уроки мають загальний освітній характер і не враховують ваших індивідуальних обставин.</p>'+
 '<p><b>7. Матеріали третіх осіб.</b> Застосунок містить неофіційний український переклад опитувальника «Індекс тяжкості безсоння» (Insomnia Severity Index, ISI). © Charles M. Morin, 1993–2006; Bastien, Vallières, Morin, Sleep Medicine, 2001. Переклад не валідований, використовується безкоштовно й некомерційно лише для самооцінки та не є засобом діагностики. Усі права на опитувальник належать правовласникам. Якщо ви правовласник і заперечуєте проти такого використання, напишіть за контактом нижче, і матеріал буде прибрано найближчим часом.</p>'+
@@ -738,18 +739,38 @@ const PRIV=()=>'<h1 style="font-size:24px;margin-bottom:10px">Конфіденц
 '<p><b>Ліки та здоровʼя.</b> Записи про ліки — чутливі дані про здоровʼя. Вони зберігаються так само, як решта записів, і потрапляють у файл резервної копії та звіт, лише коли ви самі їх зберігаєте чи копіюєте.</p>'+
 '<p><b>Діти.</b> Застосунок не призначений для осіб до 18 років.</p>'+
 '<p class="lbl">Звʼязок з авторкою: '+MAIL+'. Редакція від 3 грудня 2026 року.</p>';
+
+/* ---------- де шукати допомогу ---------- */
+const HL=[
+ ['Якщо є загроза життю','112 або 103','цілодобово',['tel:112','tel:103']],
+ ['Національна гаряча лінія психологічної підтримки','0 800 100 102','щодня з 9:00 до 5:00 ранку, безкоштовно; аудіо або відео',['tel:0800100102']],
+ ['«Людина в біді», міжнародна гуманітарна організація','0 800 21 01 60','цілодобово, безкоштовно',['tel:0800210160']],
+ ['Лінія психологічної підтримки для чоловіків','2345','з 14:00 до 6:00, безкоштовно',['tel:2345']],
+ ['Гаряча лінія ГО «Дівчата»','0 800 600 044','з 8:00 до 20:00, безкоштовно; для дітей і дорослих, які пережили травматичні події чи опинились у складних обставинах',['tel:0800600044']],
+ ['UA Mental Help','0 800 331 200','щодня з 9:00 до 21:00; також Telegram і онлайн-консультації',['tel:0800331200','https://www.uamentalhelp.org/consultation']]];
+const HO=[
+ ['«Разом»','безкоштовні онлайн-сесії з психологом для повнолітніх','https://razom.live/'],
+ ['«Розкажи мені»','онлайн-консультації на основі КПТ','https://tellme.com.ua/all-specialists'],
+ ['Help24','чат-консультації з психологом і юристом','https://help24.org.ua/uk/how-to-consult'],
+ ['Open Doors','для військових, ветеранів і їхніх родин; 097 331 72 46, 063 533 73 97','https://docs.google.com/forms/d/e/1FAIpQLSf18aKKOZ5iiSBoacE-ynn6kY3Y24tkPmwn9JvUHaw4p092PQ/viewform'],
+ ['Центр Confidence','індивідуальні онлайн-консультації, до 10 сесій','https://t.me/ConfidendceCph_bot'],
+ ['«Марш Жінок»','цілодобові текстові консультації для жінок','https://t.me/Marshzhinok_bot']];
+const HELPDOC=()=>'<h1 style="font-size:24px;margin-bottom:6px">Де шукати допомогу</h1><p class="lbl" style="margin:0 0 12px">Якщо зараз дуже важко, ви не самі. Дзвінки безкоштовні. Номери та графіки сторонніх служб можуть змінюватися; якщо лінія не відповідає, спробуйте іншу або телефонуйте 112.</p>'+
+ HL.map(h=>'<div class="card" style="padding:12px 14px"><div style="font-weight:700">'+h[0]+'</div><div class="big" style="font-size:24px;margin:4px 0"><a href="'+h[3][0]+'" style="color:var(--acc);text-decoration:none">'+h[1]+'</a></div><div class="lbl">'+h[2]+'</div>'+(h[3][1]&&h[3][1].startsWith('https')?'<a href="'+h[3][1]+'" target="_blank" rel="noopener">Онлайн-консультація</a>':'')+'</div>').join('')+
+ '<h2 class="h2" style="margin-top:16px">Онлайн-психологічна допомога</h2>'+HO.map(o=>'<p><a href="'+o[2]+'" target="_blank" rel="noopener"><b>'+o[0]+'</b></a> — '+o[1]+'</p>').join('')+
+ '<p class="lbl">Перелік онлайн-сервісів за матеріалом «Шотам», січень 2026. Тиша не повʼязана з цими організаціями і не відповідає за їхні послуги.</p>';
 function openDoc(html,back){$('#sheet').innerHTML='<div class="sheet"><div class="p doc">'+html+'<button class="btn w" id="dback" style="margin-top:8px">Назад</button></div></div>';$('#dback').onclick=back}
 const consentOk=()=>{try{if(+localStorage.getItem('tysha.consent')>=CONSENT_V)return true}catch(e){}return (S.settings?.consent||0)>=CONSENT_V};
 function openConsent(){
-  const items=['Мені виповнилося 18 років.','Я розумію, що «Тиша» — інструмент самодопомоги, а не медична допомога. Він не ставить діагнозів і не замінює лікаря чи психотерапевта.','Я знаю, що в разі небезпеки чи думок про самоушкодження треба телефонувати 103 / 112 або на лінію психологічної підтримки 0 800 100 102 (щодня 10:00–20:00).','Я розумію, що мої записи зберігаються '+where()+' і авторка їх не отримує.','Умови використання та Політику конфіденційності прочитано, я їх приймаю.'];
+  const items=['Мені виповнилося 18 років.','Я розумію, що «Тиша» — інструмент самодопомоги, а не медична допомога. Він не ставить діагнозів і не замінює лікаря чи психотерапевта.','Я знаю, що в разі небезпеки чи думок про самоушкодження треба телефонувати 103 / 112 або на лінію психологічної підтримки 0 800 100 102 (щодня 9:00–5:00).','Я розумію, що мої записи зберігаються '+where()+' і авторка їх не отримує.','Умови використання та Політику конфіденційності прочитано, я їх приймаю.'];
   const on=new Set();
   const draw=()=>{$('#sheet').innerHTML='<div class="sheet"><div class="p">'+
   '<h1 style="font-size:26px;margin-bottom:6px">Перш ніж почати</h1><p class="lbl" style="margin:0 0 12px">«Тиша» допомагає вести щоденник сну і проходити програму за принципами КПТ‑Б. Будь ласка, підтвердіть кожен пункт.</p>'+
   '<div class="card">'+items.map((t,i)=>'<div class="chk'+(on.has(i)?' on':'')+'" data-ci="'+i+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span><span>'+t+'</span></div>').join('')+'</div>'+
-  '<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="cterms" style="flex:1">Умови</button><button class="btn ghost" id="cpriv" style="flex:1">Конфіденційність</button></div>'+
+  '<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="cterms" style="flex:1">Умови</button><button class="btn ghost" id="cpriv" style="flex:1">Конфіденційність</button></div><button class="btn ghost w" id="chelp" style="margin-bottom:12px">Де шукати допомогу</button>'+
   '<button class="btn w" id="cok"'+(on.size<items.length?' disabled style="opacity:.45"':'')+'>Погоджуюсь і продовжую</button></div></div>';
   document.querySelectorAll('[data-ci]').forEach(el=>el.onclick=()=>{const i=+el.dataset.ci;on.has(i)?on.delete(i):on.add(i);draw()});
-  $('#cterms').onclick=()=>openDoc(TERMS(),draw);$('#cpriv').onclick=()=>openDoc(PRIV(),draw);
+  $('#cterms').onclick=()=>openDoc(TERMS(),draw);$('#cpriv').onclick=()=>openDoc(PRIV(),draw);$('#chelp').onclick=()=>openDoc(HELPDOC(),draw);
   $('#cok').onclick=()=>{if(on.size<items.length)return;try{localStorage.setItem('tysha.consent',String(CONSENT_V))}catch(e){}
     if(S.settings){S.settings.consent=CONSENT_V;S.settings.consentAt=TODAY;saveSettings()}else S._consent=TODAY;
     $('#sheet').innerHTML='';if(!S.settings)openSettings(true);else render()};
@@ -783,6 +804,7 @@ function openSettings(first){
     '<div class="card" style="margin-top:12px"><div class="h2">Резервна копія</div><p class="lbl" style="margin:0 0 10px">Записи зберігаються лише на цьому пристрої. Збережіть копію, щоб перенести їх на інший телефон.</p><div class="row"><button class="btn ghost" id="sexp" style="flex:1">Зберегти файл</button><label class="btn ghost" style="flex:1;text-align:center;display:grid;place-items:center">Відновити<input type="file" id="simp" accept=".json,application/json" hidden></label></div><div class="saved" id="smsg"></div></div>'+
     '<div class="card"><div class="h2">Нагадування</div><p class="lbl" style="margin:0 0 10px">Додайте у календар телефону два щоденні нагадування: про щоденник зранку і про вечірній ритуал.</p><button class="btn ghost w" id="sics">Додати в календар</button><div class="saved" id="smsg2"></div></div>'+
     '<div class="card"><div class="h2">Проблеми чи пропозиції?</div><p style="margin:0">Якщо щось працює дивно, є помилка чи ідея, напишіть: '+MAIL+'</p></div>'+
+    '<button class="btn ghost w" id="shelp" style="margin-bottom:10px">Де шукати допомогу</button>'+
     '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="sterms" style="flex:1">Умови</button><button class="btn ghost" id="spriv" style="flex:1">Конфіденційність</button></div>'+
     '<div style="height:4px"></div><button class="btn ghost w" id="sclr" style="color:var(--acc)">'+(confirmClear?'Точно стерти всі записи? Натисніть ще раз':'Стерти всі записи')+'</button>')+
     '</div></div>';
@@ -798,7 +820,7 @@ function openSettings(first){
     const sx=$('#sics');if(sx)sx.onclick=async()=>{const data=ics(),name='tysha-nagaduvannya.ics';
       try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data});$('#smsg2').textContent='Відкрийте файл, щоб додати в календар';return}}catch(e){}
       try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#smsg2').textContent='Відкрийте файл, щоб додати в календар'}catch(e){$('#smsg2').textContent='Не вдалося створити файл'}};
-    const tb=$('#sterms');if(tb)tb.onclick=()=>openDoc(TERMS(),draw);const pb=$('#spriv');if(pb)pb.onclick=()=>openDoc(PRIV(),draw);
+    const sh=$('#shelp');if(sh)sh.onclick=()=>openDoc(HELPDOC(),draw);const tb=$('#sterms');if(tb)tb.onclick=()=>openDoc(TERMS(),draw);const pb=$('#spriv');if(pb)pb.onclick=()=>openDoc(PRIV(),draw);
     const cl=$('#sclr');if(cl)cl.onclick=()=>{if(!confirmClear){confirmClear=true;draw();return}
       if(db)Object.keys(S.days).forEach(k=>db.doc('data/users/'+uid+'/d-'+k).delete().catch(()=>{}));S.days={};demo=null;lsSave();$('#sheet').innerHTML='';render()};
     $('#sheet .sheet').onclick=e=>{if(e.target.classList.contains('sheet')&&!first){$('#sheet').innerHTML=''}};
